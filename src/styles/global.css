@@ -45,6 +45,9 @@ button { cursor: pointer; }
 .light { background: var(--orange); color: var(--plum); }
 .light a:hover { color: #7a1f3d; }
 .light :focus-visible { outline-color: var(--plum); }
+.violet { background: var(--plum-3); }
+.btn.pale { background: var(--cream); }
+.btn.pale:hover { background: var(--mauve); }
 .cream { background: var(--cream); color: var(--plum); }
 .cream a:hover { color: #a3154a; }
 .cream :focus-visible { outline-color: var(--plum); }

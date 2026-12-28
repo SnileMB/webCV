@@ -1,0 +1,81 @@
+---
+/* How a BizPulse case computes its answers from generated inputs. Simplified, with made-up numbers. */
+const names = ['Market sizing', 'LBO', 'Profitability'];
+---
+<div class="case">
+  <div class="top"><div class="tabs" role="group" aria-label="Type of case">{names.map((n, i) => <button type="button" data-case={i} aria-pressed={i === 0}>{n}</button>)}</div><button type="button" class="btn roll">New numbers</button></div>
+  <p class="ask display"></p>
+  <div class="tree"><svg aria-hidden="true"></svg><ul role="list" class="ins"></ul><ul role="list" class="mids"></ul><p class="out" aria-live="polite"><span></span><strong class="display"></strong></p></div>
+</div>
+<script>
+  import { still } from '../scripts/cloud';
+  type V = Record<string, number>;
+  interface Node { k: string; label: string; fmt: (v: number) => string }
+  interface Case { ask: string; ins: (Node & { make: () => number })[]; mids: (Node & { from: string[]; calc: (v: V) => number })[]; out: Node & { from: string[]; calc: (v: V) => number } }
+  const step = (lo: number, hi: number, by: number) => lo + by * Math.floor(Math.random() * ((hi - lo) / by + 1));
+  const n = (d = 0) => (v: number) => v.toLocaleString('en-GB', { maximumFractionDigits: d }), eur = (s: string, d = 0) => (v: number) => `€${n(d)(v)}${s}`, pc = (v: number) => `${n(1)(v)}%`, x = (v: number) => `${n(2)(v)}x`;
+  const CASES: Case[] = [
+    { ask: 'How much do gyms in one city earn from memberships each year?',
+      ins: [{ k: 'pop', label: 'Population', fmt: (v) => `${n(1)(v)}m`, make: () => step(1, 5, 0.5) }, { k: 'pen', label: 'Go to a gym', fmt: pc, make: () => step(8, 20, 2) }, { k: 'fee', label: 'Monthly fee', fmt: eur(''), make: () => step(25, 55, 5) }, { k: 'mon', label: 'Months paid', fmt: n(), make: () => step(8, 12, 1) }],
+      mids: [{ k: 'mem', label: 'Members', fmt: (v) => `${n()(v)}k`, from: ['pop', 'pen'], calc: (v) => v.pop * v.pen * 10 }, { k: 'rev', label: 'Paid per member', fmt: eur(' a year'), from: ['fee', 'mon'], calc: (v) => v.fee * v.mon }],
+      out: { k: 'o', label: 'Market size', fmt: eur('m'), from: ['mem', 'rev'], calc: (v) => (v.mem * v.rev) / 1000 } },
+    { ask: 'A fund buys a gym chain, holds it and sells. How many times does it get its money back?',
+      ins: [{ k: 'e', label: 'EBITDA', fmt: eur('m'), make: () => step(20, 60, 10) }, { k: 'in', label: 'Entry multiple', fmt: x, make: () => step(6, 9, 1) }, { k: 'debt', label: 'Paid with debt', fmt: pc, make: () => step(40, 60, 5) }, { k: 'ex', label: 'Exit multiple', fmt: x, make: () => step(8, 12, 1) }],
+      mids: [{ k: 'eq', label: 'Equity in', fmt: eur('m', 1), from: ['e', 'in', 'debt'], calc: (v) => v.e * v.in * (1 - v.debt / 100) }, { k: 'back', label: 'Equity out', fmt: eur('m', 1), from: ['e', 'in', 'debt', 'ex'], calc: (v) => v.e * v.ex - (v.e * v.in * v.debt) / 100 }],
+      out: { k: 'o', label: 'Multiple of money', fmt: x, from: ['eq', 'back'], calc: (v) => v.back / v.eq } },
+    { ask: 'Costs per unit just went up. What’s left of the profit?',
+      ins: [{ k: 'u', label: 'Units sold', fmt: (v) => `${n()(v)}k`, make: () => step(40, 120, 10) }, { k: 'p', label: 'Price', fmt: eur(''), make: () => step(50, 90, 5) }, { k: 'c', label: 'New unit cost', fmt: eur(''), make: () => step(25, 45, 5) }, { k: 'f', label: 'Fixed costs', fmt: eur('k'), make: () => step(300, 1200, 100) }],
+      mids: [{ k: 'm', label: 'Margin per unit', fmt: eur(''), from: ['p', 'c'], calc: (v) => v.p - v.c }, { k: 'g', label: 'Contribution', fmt: eur('k'), from: ['u', 'p', 'c'], calc: (v) => v.u * (v.p - v.c) }],
+      out: { k: 'o', label: 'Profit', fmt: (v) => `${v < 0 ? '−' : ''}€${n()(Math.abs(v))}k`, from: ['g', 'f'], calc: (v) => v.g - v.f } },
+  ];
+  document.querySelectorAll<HTMLElement>('.case').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-case]')], tree = root.querySelector<HTMLElement>('.tree')!, svg = root.querySelector('svg')!, out = root.querySelector<HTMLElement>('.out')!;
+    let c = CASES[0], links: { path: SVGPathElement; dot: SVGCircleElement; from: HTMLElement; to: HTMLElement; late: number }[] = [], run = 0;
+    const box = (d: Node) => { const li = document.createElement('li'); li.dataset.k = d.k; li.append(Object.assign(document.createElement('span'), { textContent: d.label }), document.createElement('strong')); return li; };
+    const el = (k: string) => (k === 'o' ? out : tree.querySelector<HTMLElement>(`li[data-k="${k}"]`)!);
+    const make = <K extends keyof SVGElementTagNameMap>(t: K, a: Record<string, string>) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); svg.append(e); return e; };
+    function build(i: number) {
+      c = CASES[i]; tabs.forEach((b, j) => b.setAttribute('aria-pressed', String(i === j))); root.querySelector('.ask')!.textContent = c.ask;
+      tree.querySelector('.ins')!.replaceChildren(...c.ins.map(box)); tree.querySelector('.mids')!.replaceChildren(...c.mids.map(box)); out.querySelector('span')!.textContent = c.out.label;
+      svg.replaceChildren(); links = [];
+      [...c.mids.map((m) => ({ m, late: 0 })), { m: c.out, late: 0.5 }].forEach(({ m, late }) => m.from.forEach((k) => links.push({ path: make('path', { fill: 'none', stroke: '#8a62b3', 'stroke-width': '2' }), dot: make('circle', { r: '6', fill: '#7cf3ff', opacity: '0' }), from: el(k), to: el(m.k), late })));
+      roll(false);
+    }
+    function route() {
+      const o = tree.getBoundingClientRect(), side = getComputedStyle(tree).gridTemplateColumns.split(' ').length > 1;
+      links.forEach(({ path, from, to }) => { const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+        if (side) { const x1 = a.right - o.left, y1 = a.top + a.height / 2 - o.top, x2 = b.left - o.left, y2 = b.top + b.height / 2 - o.top, m = (x1 + x2) / 2; path.setAttribute('d', `M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}`); }
+        else { const x1 = a.left + a.width / 2 - o.left, y1 = a.bottom - o.top, x2 = b.left + b.width / 2 - o.left, y2 = b.top - o.top, m = (y1 + y2) / 2; path.setAttribute('d', `M${x1} ${y1}C${x1} ${m} ${x2} ${m} ${x2} ${y2}`); } });
+    }
+    function roll(animate = true) {
+      const v: V = {}; c.ins.forEach((d) => { v[d.k] = d.make(); }); c.mids.forEach((d) => { v[d.k] = d.calc(v); }); v.o = c.out.calc(v);
+      const set = (d: Node) => { el(d.k).querySelector('strong')!.textContent = d.fmt(v[d.k]); };
+      c.ins.forEach(set); cancelAnimationFrame(run);
+      if (still() || !animate) { c.mids.forEach(set); set(c.out); route(); return; }
+      route();
+      const t0 = performance.now(); let a = false, b = false;
+      const go = (now: number) => {
+        const t = (now - t0) / 1300;
+        links.forEach(({ path, dot, late }) => { const u = (t - late) * 2, on = u > 0 && u < 1; dot.setAttribute('opacity', on ? '1' : '0'); if (on) { const p = path.getPointAtLength(path.getTotalLength() * u); dot.setAttribute('cx', String(p.x)); dot.setAttribute('cy', String(p.y)); } });
+        if (!a && t >= 0.48) { a = true; c.mids.forEach(set); } if (!b && t >= 0.98) { b = true; set(c.out); }
+        if (t >= 1.05) route(); else run = requestAnimationFrame(go);
+      };
+      run = requestAnimationFrame(go);
+    }
+    tabs.forEach((b, i) => b.addEventListener('click', () => build(i))); root.querySelector('.roll')!.addEventListener('click', () => roll());
+    new ResizeObserver(route).observe(tree); build(0);
+  });
+</script>
+<style>
+  .case { background: var(--plum); color: var(--cream); border-radius: var(--radius); padding: clamp(22px, 3.2vw, 48px); }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; } .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tabs button { min-height: 44px; padding: 0 18px; border: 2px solid var(--line); border-radius: 22px; background: none; font-weight: 600; } .tabs button[aria-pressed='true'] { background: var(--plum-3); border-color: var(--mauve); }
+  .roll { background: var(--cream); } .roll:hover { background: var(--mauve); }
+  .ask { font-weight: 550; font-size: clamp(22px, 2.5vw, 38px); line-height: 1.2; margin: 32px 0 36px; max-width: 20em; min-height: 2.4em; }
+  .tree { position: relative; display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: clamp(48px, 8vw, 130px); align-items: center; } svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .ins, .mids { display: grid; gap: 14px; } .mids { gap: 48px; }
+  .tree :global(li), .out { position: relative; display: grid; gap: 2px; background: var(--plum-2); border-radius: 14px; padding: 14px 20px; line-height: 1.35; } .tree :global(li span), .out span { color: var(--mauve); }
+  .tree :global(li strong) { font-size: 25px; font-variant-numeric: tabular-nums; min-height: 1.35em; }
+  .out { background: var(--cream); color: var(--plum); padding: 28px; } .out span { color: #5a3a6e; } .out strong { font-weight: 700; font-size: clamp(32px, 3.9vw, 62px); line-height: 1.1; letter-spacing: -0.05em; }
+  @media (max-width: 760px) { .tree { grid-template-columns: 1fr; gap: 56px; } .ins, .mids { grid-template-columns: 1fr 1fr; gap: 12px; } .tree :global(li) { padding: 12px 14px; } .tree :global(li strong) { font-size: 21px; } }
+</style>

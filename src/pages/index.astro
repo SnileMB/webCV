@@ -2,6 +2,7 @@
 import { path } from '../data/path';
 import Base from '../layouts/Base.astro';
 import Cloud from '../components/Cloud.astro';
+import HotSeat from '../components/HotSeat.astro';
 import { main, small } from '../data/projects';
 const rest = main.filter((p) => !['exercise-feedback', 'bizpulse'].includes(p.slug));
 const lifts = [
@@ -20,7 +21,7 @@ const alts: Record<string, string> = {
     <Cloud src="pulldown" yaw={0.55} hero label="A person doing a lat pulldown, drawn as thousands of points with the tracked joints on top" class="scene" />
     <div class="wrap words">
       <h1>Alejandro<br />Helmrich</h1>
-      <p class="lead">I work on computer vision for exercise technique, and I ship full-stack and ML systems. Computer science and AI student in Madrid, open to jobs and internships.</p>
+      <p class="lead">Currently exploring how computer vision can help us improve exercise technique for gym workouts for my thesis. Interested in ML systems, CV, cyber security and full-stack development. Computer Science and AI fourth-year student, open to jobs and internships.</p>
       <div class="actions"><a class="btn" href={path('/cv/')}>Read my CV</a><a class="btn plain" href="#projects">See the projects</a></div>
     </div>
   </section>
@@ -36,13 +37,14 @@ const alts: Record<string, string> = {
     <div class="actions" style="margin-top:28px"><a class="btn" href={path('/work/exercise-feedback/')}>See how it works</a></div>
   </section>
 
-  <section class="light" aria-labelledby="biz">
+  <section class="violet" aria-labelledby="biz">
     <div class="wrap section stack" style="gap:clamp(44px,5vw,72px)">
       <div class="head" style="margin:0">
         <h2 id="biz" class="giant">BizPulse</h2>
         <p class="lead">When I joined, the company had a community and no product. Ten months later it had a live interview-prep platform on Next.js, Supabase and Stripe, with its own ML grader. I built it.</p>
       </div>
-      <figure class="shot"><img src={path('/img/bizpulse-cases.webp')} width="1456" height="770" alt="The BizPulse case library in Spanish, with nine types of case from valuation to operations" /></figure>
+      <HotSeat />
+      <p class="quiet" style="margin-top:-28px">A small version made for this site. The ranks are the real ones, but the climb takes 18,000 XP, not five answers.</p>
       <div class="cols" style="--col:300px">
         <div class="stack" style="gap:8px"><h3>60 full cases</h3><p>Nine types, from LBOs to market sizing. Multi-phase, with inputs that change on every run and scoring per skill.</p></div>
         <div class="stack" style="gap:8px"><h3>Six ways to train</h3><p>Multiple choice, mental maths, numerical tests, timed hot seat, mixed rounds and full cases.</p></div>
@@ -52,7 +54,7 @@ const alts: Record<string, string> = {
         <article class="stack"><h3>Free-text grading with no LLM bill</h3><p>Deterministic keyword rules run first. Then a multilingual MPNet bi-encoder looks for the rubric ideas they missed. It’s an int8 ONNX model running in the app, 279 MB instead of 1.1 GB, so there’s no API cost per answer.</p></article>
         <article class="stack"><h3>It was broken for weeks, and nobody noticed</h3><p>The embedding pass threw on every cold start and silently fell back to keywords. The cause was a native ONNX binary that Vercel’s static file tracing couldn’t see. Fixing it exposed two more faults behind it.</p></article>
       </div>
-      <div class="actions"><a class="btn dark" href={path('/work/bizpulse/')}>Read the whole story</a><a class="btn plain" href="https://bizpulse.es">Visit BizPulse</a></div>
+      <div class="actions"><a class="btn pale" href={path('/work/bizpulse/')}>Read the whole story</a><a class="btn plain" href="https://bizpulse.es">Visit BizPulse</a></div>
     </div>
   </section>
 
@@ -84,11 +86,11 @@ const alts: Record<string, string> = {
   .words { position: relative; width: 100%; padding-bottom: clamp(32px, 5vw, 72px); display: flex; flex-direction: column; gap: 22px; pointer-events: none; }
   .words > * { max-width: 640px; }
   .words h1 { font-size: clamp(40px, 6.2vw, 96px); max-width: none; line-height: 0.98; letter-spacing: -0.055em; }
-  .words .lead { max-width: 480px; }
+  .words .lead { max-width: 540px; }
   .words .actions { pointer-events: auto; }
   .cap { padding: 0 24px 24px; display: grid; gap: 4px; }
   .giant { font-weight: 700; font-size: clamp(48px, 9vw, 136px); line-height: 0.95; letter-spacing: -0.06em; }
-  .stories { border-top: 3px solid var(--plum); padding-top: 32px; }
+  .stories { border-top: 2px solid #6b4691; padding-top: 32px; }
   .row { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; position: relative; transition: background 0.2s; }
   .row:hover { background: var(--plum-3); }
   .row.flip :global(.pic) { order: 2; }
@@ -98,4 +100,5 @@ const alts: Record<string, string> = {
   .rt a::after { content: ''; position: absolute; inset: 0; }
   .sub { font-size: clamp(26px, 2.9vw, 42px); margin: clamp(56px, 6vw, 88px) 0 28px; }
   @media (max-width: 860px) { .row { grid-template-columns: 1fr; } .row.flip :global(.pic) { order: 0; } .hero { min-height: 780px; } }
+  @media (max-width: 760px) { .hero { min-height: 930px; } }
 </style>

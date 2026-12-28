@@ -35,6 +35,8 @@ Interactive pieces in `src/components/`:
 
 - `VisionViewer`: one pulldown rep seen as camera, depth, surface and body parts
 - `SetReport`: eight reps, each with a verdict
+- `HotSeat`: a playable BizPulse question with generated numbers, and a staircase of the six ranks
+- `CaseTree`: three BizPulse cases whose answers recompute from new inputs
 - `GraderDemo`: BizPulse grader, keywords vs meaning (25% to 100%)
 - `TasteMap`: movie taste as a moving point
 - `CrashRace`: a small Monte Carlo on one core vs all cores, in Web Workers
@@ -52,7 +54,7 @@ Interactive pieces in `src/components/`:
 
 The idea is that the site sees the world like a depth camera. Every project is an object made of glowing dots.
 
-- Dark plum background, with full-width orange and cream bands to break it up. Tokens are in `:root` in `global.css`; don't add new colours.
+- Dark plum background, with full-width orange and cream bands to break it up. BizPulse uses `.violet` bands instead of orange, and no product screenshots: show it through things people can use. Tokens are in `:root` in `global.css`; don't add new colours.
 - Dots run from cream and orange (near) to purple (far). Cyan is only for "what the computer detected", such as skeletons and checksums.
 - Unbounded for headings, Figtree for text. Big headlines, short text.
 - Each project page needs one thing to play with or look at that belongs to that project alone.
@@ -105,7 +107,7 @@ The idea is that the site sees the world like a depth camera. Every project is a
 
 **AI Ticket Resolution** (team of six, November to December 2025, class: Software Development and DevOps): frame it as a DevOps project. Six-stage GitHub Actions CI (lint and security, unit, smoke, integration, regression, end to end), Docker test environment, coverage 52% to 71%, 508+ tests, Redis cache (clustering 30 days keyed by SHA-256 of sorted titles, articles one year). Terraform, Ansible, tag-triggered deploy, Prometheus and Grafana, LLM clustering, LangGraph retrieval.
 
-**Packet Sniffer** (team of three, 2024): a raw-socket sender that crafts IPv4 and TCP SYN headers and both checksums, and a sniffer: libpcap in promiscuous mode, BPF filter for IPv4, CSV into a Streamlit dashboard.
+**Packet Sniffer** (team of three, 2024): libpcap in promiscuous mode, BPF filter for IPv4, headers decoded in C, CSV into a Streamlit dashboard. UDP client and server in C and a Scapy sender for test traffic.
 
 ## Technical rules
 
@@ -129,6 +131,5 @@ The idea is that the site sees the world like a depth camera. Every project is a
 
 - [ ] Optional: a custom domain, added in the repo's Pages settings. The workflow picks it up by itself
 - [ ] Add an email alias in `site.ts`
-- [ ] Alejandro to check BizPulse is fine with the screenshots
 - [ ] Replace thesis simulations with real clips and results when they exist
 - [ ] Renew `public/.well-known/security.txt` before 30 November 2027

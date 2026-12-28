@@ -1,0 +1,117 @@
+---
+/* A playable taste of BizPulse. Questions and numbers are written for this site. The six ranks are the real ones. */
+---
+<div class="seat">
+  <div class="play">
+    <div class="bar"><span></span></div>
+    <p class="quiet kind">Hot seat</p>
+    <p class="ask display" aria-live="polite">Could you pass a finance interview?</p>
+    <form novalidate hidden><label><span class="unit">Answer</span><input name="a" inputmode="decimal" autocomplete="off" /></label><button class="btn" type="submit">Check</button></form>
+    <p class="why" aria-live="polite">Thirty seconds a question, with new numbers every time. Each right answer is a promotion.</p>
+    <div class="actions"><button type="button" class="btn go">Take the seat</button><button type="button" class="btn plain skip" hidden>Show me how</button></div>
+  </div>
+  <div class="climb"><canvas role="img" aria-label="A staircase of six ranks made of dots, with a figure that climbs one step for each right answer"></canvas><p class="rank"><span class="quiet">Your rank</span><strong class="display">Intern</strong></p></div>
+</div>
+<script>
+  import { still } from '../scripts/cloud';
+  type Q = { kind: string; ask: string; unit: string; a: number; why: string };
+  const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
+  const step = (lo: number, hi: number, by: number) => lo + by * Math.floor(Math.random() * ((hi - lo) / by + 1));
+  const n = (v: number) => v.toLocaleString('en-GB', { maximumFractionDigits: 2 });
+  const RANKS = ['Intern', 'Analyst', 'Associate', 'VP', 'Director', 'Partner'];
+  const BANK: (() => Q)[] = [
+    () => { const e = step(200, 900, 50), d = step(100, 400, 50), c = step(20, 90, 10); return { kind: 'Valuation', ask: `Equity is worth €${e}m, debt is €${d}m and cash is €${c}m. What’s the enterprise value?`, unit: '€m', a: e + d - c, why: `Equity plus debt minus cash: ${e} + ${d} − ${c} = ${n(e + d - c)}.` }; },
+    () => { const m = step(6, 14, 1), b = step(20, 90, 10); return { kind: 'Multiples', ask: `A company sells for €${n(m * b)}m and makes €${b}m of EBITDA. What multiple is that?`, unit: 'x', a: m, why: `Price over EBITDA: ${n(m * b)} / ${b} = ${m}x.` }; },
+    () => { const d = step(10, 60, 10), t = pick([20, 25, 30]); return { kind: 'Accounting', ask: `Depreciation goes up by €${d}m and tax is ${t}%. How much does cash go up?`, unit: '€m', a: (d * t) / 100, why: `Depreciation isn’t a cash cost, but it lowers the tax bill: ${d} × ${t}% = ${n((d * t) / 100)}.` }; },
+    () => { const i = step(50, 200, 50), m = pick([1.5, 2, 2.5, 3]); return { kind: 'LBO', ask: `A fund puts in €${i}m and gets back €${n(i * m)}m. What’s the multiple of money?`, unit: 'x', a: m, why: `Money out over money in: ${n(i * m)} / ${i} = ${m}x.` }; },
+    () => { const v = step(10, 40, 10), p = v + pick([10, 20, 25]), u = step(10, 60, 10); return { kind: 'Profitability', ask: `Fixed costs are €${n(u * (p - v))}k. You sell at €${p}, and each unit costs €${v}. How many thousand units to break even?`, unit: 'k units', a: u, why: `Fixed costs over margin per unit: ${n(u * (p - v))} / (${p} − ${v}) = ${u}.` }; },
+    () => { const s = pick([5, 8, 10]), g = pick([1, 2, 3]), r = s + g, v = step(200, 900, 100); return { kind: 'DCF', ask: `Next year’s cash flow is €${n((v * s) / 100)}m, WACC is ${r}% and growth is ${g}%. What’s the terminal value?`, unit: '€m', a: v, why: `Cash flow over WACC minus growth: ${n((v * s) / 100)} / ${s}% = ${v}.` }; },
+  ];
+
+  document.querySelectorAll<HTMLElement>('.seat').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const form = $<HTMLFormElement>('form'), input = $<HTMLInputElement>('input'), go = $<HTMLButtonElement>('.go'), skip = $<HTMLButtonElement>('.skip'), ask = $('.ask'), why = $('.why'), fill = $('.bar span');
+    let rank = 0, order: number[] = [], q: Q | null = null, end = 0, timer = 0;
+    const next = () => { if (!order.length) order = BANK.map((_, i) => i).sort(() => Math.random() - 0.5); return BANK[order.pop()!](); };
+    const stop = () => { clearInterval(timer); fill.style.transform = 'scaleX(0)'; };
+    function deal() {
+      if (rank === 5) { rank = 0; paintRank(); }
+      q = next(); $('.kind').textContent = q.kind; ask.textContent = q.ask; $('.unit').textContent = `Answer in ${q.unit === 'x' ? 'x (times)' : q.unit}`;
+      input.value = ''; input.removeAttribute('aria-invalid'); form.hidden = false; go.hidden = true; skip.hidden = false; why.textContent = ''; root.classList.remove('good', 'bad');
+      end = performance.now() + 30_000; clearInterval(timer);
+      timer = window.setInterval(() => { const left = Math.max(0, end - performance.now()); fill.style.transform = `scaleX(${left / 30_000})`; if (!left) finish(false, 'Time. '); }, 100);
+      input.focus({ preventScroll: true });
+    }
+    function finish(ok: boolean, lead: string) {
+      if (!q) return; stop(); form.hidden = true; skip.hidden = true; go.hidden = false; root.classList.add(ok ? 'good' : 'bad');
+      if (ok) { rank++; paintRank(); }
+      why.textContent = lead + q.why; q = null;
+      go.textContent = rank === 5 ? 'Start again' : 'Next question'; go.focus({ preventScroll: true });
+    }
+    const paintRank = () => { $('.rank strong').textContent = RANKS[rank]; dirty = true; };
+    go.addEventListener('click', deal);
+    skip.addEventListener('click', () => finish(false, ''));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault(); if (!q) return;
+      const raw = input.value.trim().replace(/[€%x\s]|m$/gi, ''), v = Number(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(raw) ? raw.replace(/,/g, '') : raw.replace(',', '.'));
+      if (!raw || !Number.isFinite(v)) { input.setAttribute('aria-invalid', 'true'); why.textContent = 'Type a number.'; return; }
+      const ok = Math.abs(v - q.a) <= Math.max(0.01, Math.abs(q.a) * 0.005);
+      finish(ok, ok ? (rank === 4 ? 'Correct. You made Partner. ' : 'Correct. ') : `Not quite, it’s ${n(q.a)}. `);
+    });
+
+    // The staircase: six boxes of points, lit up to the current rank, and a figure that hops between them.
+    const cv = $<HTMLCanvasElement>('canvas'), W0 = 0.6, H = (i: number) => 0.22 + i * 0.24;
+    const pts: { x: number; y: number; z: number; s: number; r: number }[] = [];
+    for (let i = 0; i < 6; i++) {
+      const x0 = (i - 3) * W0, h = H(i), low = i ? H(i - 1) : 0, add = (c: number, f: () => [number, number, number]) => { for (let k = 0; k < c; k++) { const [x, y, z] = f(); pts.push({ x, y, z, s: i, r: Math.random() }); } };
+      add(420, () => [x0 + Math.random() * W0 * 0.95, Math.random() * 0.8 - 0.4, h]);
+      add(Math.round(260 + 620 * h), () => [x0 + Math.random() * W0 * 0.95, -0.4, Math.random() * h]);
+      add(Math.round(420 * (h - low)), () => [x0, Math.random() * 0.8 - 0.4, low + Math.random() * (h - low)]);
+    }
+    const man: [number, number, number][] = [];
+    for (let k = 0; k < 520; k++) { // even points on a head and on a pair of shoulders
+      const z = 1 - (2 * (k + 0.5)) / 520, a = k * 2.399963, r = Math.sqrt(1 - z * z);
+      man.push([r * Math.cos(a) * 0.105, r * Math.sin(a) * 0.105, z * 0.105 + 0.46]);
+      if (z > -0.05) man.push([r * Math.cos(a) * 0.2, r * Math.sin(a) * 0.13, z * 0.31]);
+    }
+    let lit = 0, at = 0, t = 0, raf = 0, last = 0, dirty = true;
+    function draw() {
+      const W = cv.clientWidth, Hh = cv.clientHeight, dpr = Math.min(1.5, devicePixelRatio || 1); if (!W || !Hh) return;
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); }
+      const g = cv.getContext('2d')!; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
+      const yaw = 0.48 + (still() ? 0 : Math.sin(t * 0.45) * 0.13), c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(0.36), sp = Math.sin(0.36), F = Math.min(W / 4.15, Hh / 2.75), D = 7;
+      const P = (x: number, y: number, z: number) => { z -= 0.85; const X = x * c - y * s, Y = x * s + y * c, Y2 = Y * cp - z * sp, k = (F * D) / (D + Y2); return [W / 2 + X * k, Hh / 2 - (Y * sp + z * cp) * k, Y2]; };
+      const w = Math.max(1.8, Math.min(3, W / 210));
+      for (const p of pts) {
+        const [a, b, d] = P(p.x, p.y, p.z), on = lit - p.s + 1 > p.r;
+        g.fillStyle = on ? (d < -0.35 ? '#fff0da' : d < 0.35 ? '#d9bfe8' : '#a98bc4') : '#5d3a82'; g.fillRect(a - w / 2, b - w / 2, w, w);
+      }
+      const f = Math.floor(at), u = at - f, hop = Math.sin(Math.min(1, u) * Math.PI) * 0.34, mx = (at - 3) * W0 + W0 * 0.48, mz = H(f) + (H(Math.min(5, f + 1)) - H(f)) * u + hop;
+      g.fillStyle = '#7cf3ff'; for (const [x, y, z] of man) { const [a, b, d] = P(mx + x, y, mz + z); if (d < P(mx, 0, mz + z)[2] + 0.03) g.fillRect(a - w / 2, b - w / 2, w, w); }
+      if (W > 460) { g.font = "600 15px 'Figtree Variable',sans-serif"; g.textAlign = 'center'; RANKS.forEach((r, i) => { const [a, b] = P((i - 3) * W0 + W0 * 0.48, -0.4, 0); g.fillStyle = i <= rank ? '#fff0da' : '#b99bd0'; g.fillText(r, a, b + 24); }); }
+    }
+    function tick(now: number) {
+      raf = requestAnimationFrame(tick); if (now - last < 30) return; const dt = Math.min(0.08, (now - last) / 1000); last = now;
+      if (still()) { if (at !== rank || lit !== rank) { at = lit = rank; dirty = true; } if (!dirty) return; }
+      else { t += dt; at = rank < at ? rank : Math.min(rank, at + dt * 1.5); lit = rank < lit ? rank : Math.min(rank, lit + dt * 0.9); }
+      dirty = false; draw();
+    }
+    new ResizeObserver(() => { dirty = true; }).observe(cv); document.addEventListener('motionchange', () => { dirty = true; });
+    new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) { last = performance.now(); dirty = true; raf = requestAnimationFrame(tick); } }, { rootMargin: '100px' }).observe(cv);
+  });
+</script>
+<style>
+  .seat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); color: var(--cream); border-radius: var(--radius); overflow: hidden; min-height: 560px; }
+  .seat { background: var(--plum-2); } .climb { background: var(--plum-3); }
+  :global(.violet) .seat { background: var(--plum); } :global(.violet) .climb { background: var(--plum-2); }
+  .play { position: relative; padding: clamp(28px, 3.6vw, 56px); display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+  .bar { position: absolute; inset: 0 0 auto; height: 6px; } .bar span { display: block; height: 100%; background: var(--cyan); transform: scaleX(0); transform-origin: left; }
+  .ask { font-weight: 550; font-size: clamp(23px, 2.35vw, 36px); line-height: 1.22; letter-spacing: -0.035em; text-wrap: pretty; }
+  form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; } form label { display: grid; gap: 6px; color: var(--mauve); }
+  input { width: 190px; height: 50px; padding: 0 16px; border: 2px solid var(--line); border-radius: 12px; background: var(--plum-2); color: var(--cream); font: 600 22px var(--text); } input[aria-invalid='true'] { border-color: var(--coral); }
+  .btn { background: var(--cream); } .btn:hover { background: var(--mauve); color: var(--plum); } .btn.plain { background: none; } .btn.plain:hover { color: var(--mauve); }
+  .why { min-height: 3.1em; } .good .why { color: var(--cyan); }
+  .climb { position: relative; min-height: 420px; } canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .rank { position: absolute; left: clamp(20px, 2.4vw, 36px); top: clamp(20px, 2.4vw, 34px); display: grid; line-height: 1.25; } .rank strong { font-weight: 700; font-size: clamp(26px, 2.8vw, 42px); }
+  @media (max-width: 860px) { .seat { grid-template-columns: 1fr; } .climb { min-height: 340px; order: -1; } .play { min-height: 400px; justify-content: flex-start; } }
+</style>

@@ -69,9 +69,9 @@ export const main: Project[] = [
   },
   {
     slug: 'packet-sniffer', name: 'Packet Sniffer', cloud: 'sniffer', yaw: -0.55,
-    summary: 'A libpcap sniffer in C that decodes Ethernet, IPv4, TCP and UDP down to the payload, with a raw-socket packet sender.',
+    summary: 'A libpcap sniffer in C that decodes Ethernet, IPv4, TCP and UDP down to the payload, with a live traffic dashboard.',
     highlights: 'Promiscuous capture with a BPF filter, headers decoded by hand, and a Streamlit dashboard that labels traffic and ranks top talkers.',
-    meta: 'Team of three, 2024', stack: ['C', 'libpcap', 'Raw sockets', 'Python', 'Streamlit'],
+    meta: 'Team of three, 2024', stack: ['C', 'libpcap', 'Python', 'Scapy', 'Streamlit'],
     links: [{ label: 'See the code', href: gh + 'javidsegura/PacketSniffer' }],
   },
 ];

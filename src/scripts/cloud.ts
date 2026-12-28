@@ -118,9 +118,9 @@ class PointCloud extends HTMLElement {
 
     const hero = this.hasAttribute('hero'), narrow = W < 760;
     const fr = FRAMING[name] ?? { c: [0, 0, 0] as Vec, z: 0.44 };
-    const zoom = hero && e.frames ? (narrow ? 0.42 : 0.58) : fr.z;
+    const zoom = hero && e.frames ? (narrow ? 0.35 : 0.58) : fr.z;
     const C: Vec = hero && e.frames ? [0, -0.32, narrow ? 1.12 : 1.02] : fr.c;
-    const ox = W * (hero && !narrow ? 0.7 : 0.5), oy = H * (hero && narrow ? 0.34 : 0.5);
+    const ox = W * (hero && !narrow ? 0.7 : 0.5), oy = H * (hero && narrow ? 0.295 : 0.5);
     const yaw = Number(this.getAttribute('yaw') ?? 0) + this.turn + (still() ? 0 : Math.sin(this.phase * 0.32) * 0.28);
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(e.frames ? 0.13 : 0.3), sp = Math.sin(e.frames ? 0.13 : 0.3), D = 6;
     const F = Math.min(H, hero && !narrow ? W * 0.62 : W * 0.95) * zoom * D;
