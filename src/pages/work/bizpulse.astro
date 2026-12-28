@@ -46,7 +46,7 @@ pass 2 throws -> matched = A, semantic_status records it`;
     <div class="head"><h2>The cases were the hard part</h2><p class="lead">A case interview is a conversation with state. I built a format that keeps that shape: structure the problem, run the numbers, generate ideas, then recommend.</p></div>
     <CaseTree />
     <p class="quiet" style="margin-top:14px">Three simplified cases with made-up numbers. The LBO assumes flat EBITDA and no debt repaid.</p>
-    <div class="cols" style="margin-top:36px"><p><strong>60 cases in nine types,</strong> from valuation and LBOs to pricing and operations.</p><p><strong>Inputs change on every run,</strong> so every expected answer is derived from them. Memorising one doesn’t help.</p><p><strong>Scored per skill,</strong> so structure and arithmetic show up as separate weaknesses.</p></div>
+    <div class="cols" style="margin-top:36px"><p><strong>60 cases in nine types,</strong> from valuation and LBOs to pricing and operations.</p><p><strong>Inputs change on every run,</strong> generated from a seed stored with the run. The server can rebuild every expected answer from it.</p><p><strong>Scored per skill,</strong> so structure and arithmetic show up as separate weaknesses.</p></div>
   </div></section>
 
   <section class="wrap section">
@@ -81,7 +81,12 @@ pass 2 throws -> matched = A, semantic_status records it`;
     <div class="cols" style="margin-top:44px;--col:300px"><p><strong>A skill radar</strong> tracks accuracy across six topics and points each session at the weakest one.</p><p><strong>A review queue</strong> collects wrong answers and brings them back later.</p><p><strong>53 short lessons</strong> go from “what is a company?” to interview level.</p></div>
   </section>
 
-  <section class="wrap split top" style="padding-bottom:var(--gap-y)">
+  <section class="violet"><div class="wrap section">
+    <div class="head"><h2>Never trust the browser</h2><p>XP, leagues and paid plans give people a reason to cheat, and there’s an internal API to protect. Most of the security work was deciding what the client isn’t allowed to say.</p></div>
+    <div class="cols" style="--col:320px;--g:40px 48px"><div class="stack" style="gap:8px"><h3>Scores come from the server</h3><p>Each submission is checked against the run’s owner, and the expected answer is recomputed from the stored seed. The browser sends what you typed, never a score.</p></div><div class="stack" style="gap:8px"><h3>No double rewards</h3><p>Two identical requests at the same moment could both pay out XP. A Postgres advisory lock makes them take turns, so the second one finds the reward already claimed.</p></div><div class="stack" style="gap:8px"><h3>A header that lied</h3><p>A code audit found that server-to-server calls trusted <span class="mono">X-Forwarded-Host</span>, which a client can set. Pointed at the wrong host, a request could have carried an internal secret with it. I fixed it.</p></div><div class="stack" style="gap:8px"><h3>Payments are verified</h3><p>Stripe webhooks are only accepted with a valid signature, so nobody can post themselves a subscription.</p></div><div class="stack" style="gap:8px"><h3>Every pull request is checked</h3><p>GitHub Actions runs type checks, linting and unit tests, and Dependabot keeps packages current.</p></div><div class="stack" style="gap:8px"><h3>Backups with a way back</h3><p>The database is backed up every night, with a written recovery procedure.</p></div></div>
+  </div></section>
+
+  <section class="wrap section split top">
     <div class="stack"><h2>Who can see what</h2><p>Supabase Auth handles email and Google OAuth. Authorisation lives in Postgres as row-level security, so isolation between users is enforced on every query, whatever the client sends.</p><p>Universities will want SSO over SAML or OIDC. We planned it with Clerk as the broker and left it unbuilt until one signs up.</p></div>
     <div class="stack"><h2>What I’d do differently</h2><ul class="stack" style="gap:14px;padding-left:1.1em"><li>Treat packaging as part of the ML system. Prove inference works in production before tuning anything.</li><li>Alert on fallback rate. A status column nobody watches isn’t monitoring.</li><li>Audit positives and negatives by hand before trusting a metric.</li></ul><p><a href="https://medium.com/@alejandroHelmrich/free-grading-open-ended-interview-answers-without-an-llm-api-bill-553e2cee2eda">I wrote up the full story on Medium</a>.</p></div>
   </section>

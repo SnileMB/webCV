@@ -27,7 +27,7 @@ export const main: Project[] = [
   {
     slug: 'bizpulse', name: 'BizPulse', cloud: 'podium', yaw: -0.4,
     summary: 'A finance interview-prep platform taken from empty repo to production, with an in-app embedding model that grades free-text answers.',
-    meta: 'Full-stack software engineer intern, January to October 2026', stack: ['Next.js', 'Supabase', 'Stripe', 'ONNX Runtime', 'transformers.js'],
+    meta: 'Full-stack software engineer, January to October 2026', stack: ['Next.js', 'Supabase', 'Stripe', 'ONNX Runtime', 'transformers.js'],
     links: [{ label: 'Visit BizPulse', href: 'https://bizpulse.es' }, { label: 'Read my article on the grader', href: 'https://medium.com/@alejandroHelmrich/free-grading-open-ended-interview-answers-without-an-llm-api-bill-553e2cee2eda' }],
   },
   {

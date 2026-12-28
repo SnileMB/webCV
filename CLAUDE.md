@@ -25,7 +25,8 @@ Astro 7, TypeScript, no UI framework, no trackers, no external requests. Needs N
 | One project's page | `src/pages/work/<slug>.astro` |
 | Shared top and bottom of project pages | `src/layouts/Project.astro` |
 | Nav, footer, meta tags, motion switch | `src/layouts/Base.astro` |
-| CV (also prints to one A4 page) | `src/pages/cv.astro` |
+| CV text, two versions (security, ML and software) | `src/data/cvs.ts` |
+| CV layout. Each version prints to one A4 page | `src/pages/cv.astro` |
 | Colours, type, spacing | `src/styles/global.css` |
 | Point-cloud drawing | `src/scripts/cloud.ts` |
 | Security policy | `src/layouts/Base.astro` (used by GitHub Pages) and `public/_headers` (other hosts). Change both |
@@ -46,7 +47,7 @@ Interactive pieces in `src/components/`:
 ## Order of importance
 
 1. Thesis. The lifts are **lat pulldown, bench press and pull-up**. Never squats.
-2. BizPulse. His job, and the largest section after the hero. Go deep, never shrink it to a card.
+2. BizPulse. A past job (January to October 2026), so past tense and no link in the top bar. Still the largest section after the hero: go deep, never shrink it to a card.
 3. Bigger projects, in the order of `main` in `projects.ts`. AI Ticket Resolution comes first. NASDAQ-NLP and GPU Monte Carlo belong here, not under small ones. Each has its own page, and class projects name their class (`course`) and connect the content to it.
 4. Smaller ones (`small`). Cards only.
 
@@ -65,7 +66,7 @@ The idea is that the site sees the world like a depth camera. Every project is a
 - Written for engineers. Name the method, the parameter, the trade-off and the failure. Real formulas, tables and short code blocks (`src/components/Code.astro`) are welcome.
 - Still short and direct. Headlines and first sentences should make sense to a recruiter who skips the rest.
 - Explain what happened, not how impressive it was. No "passionate", "leveraging", "cutting-edge".
-- Team projects: present the project, use "we", and never say who did what. No "my part" lines. First person is for the thesis, BizPulse and solo projects.
+- Team projects: present the project, use "we", and never say who did what. No "my part" lines. First person is for the thesis, BizPulse and solo projects. The CV page is the exception: it follows his own CVs, which say what he did.
 - British spelling.
 
 ## Honesty rules
@@ -84,12 +85,13 @@ The idea is that the site sees the world like a depth camera. Every project is a
 
 ## Facts you can use
 
-**BizPulse** (Full-Stack Software Engineer Intern, part-time, January to October 2026, https://bizpulse.es)
+**BizPulse** (Full-Stack Software Engineer, January to October 2026, https://bizpulse.es)
 - Before: a community on LinkedIn, YouTube, podcasts and events. No website or product. After: a live platform with paid plans.
 - Next.js, Supabase (auth, Postgres with row-level security), Stripe, Vercel.
 - Six modes: multiple choice, hot seat, mental maths, numerical test, mixed, full cases. 60 cases in nine types, 53 lessons.
 - Ranks by XP: Intern 0, Analyst 500, Associate 2,000, VP 5,000, Director 10,000, Partner 18,000.
-- Tested with students at CEU.
+- Tested with students at CEU. 519 commits.
+- Security: expected answers recomputed server-side from a stored seed, run ownership checked, Postgres advisory locks against duplicate rewards, an `X-Forwarded-Host` trust flaw fixed, Stripe webhook signatures, security headers. CI on every pull request, Dependabot, nightly backups with a recovery procedure.
 - Grader: pass one checks rubric rules, pass two compares meaning with a multilingual sentence model running inside the app. Pass two can only add points. No API cost per answer.
 - The bug: for weeks the second pass crashed silently and fell back to keywords. Cause: a native ONNX file was missing from the deployment. Fixing it broke the function size limit, which revealed that the "compressed" model was the full 1.1 GB one. Real int8 version: 279 MB. First answer rescued went from 25% to 100%.
 - The benchmark: fine-tuning on 3,480 synthetic pairs didn't beat the original. The data was near copies and the test marked correct matches wrong. Rebuilt with five distractors per question across 93 rubrics, accuracy went from 92.5% to an honest 80%, with 88.9% precision.

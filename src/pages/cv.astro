@@ -1,36 +1,72 @@
 ---
 import { path } from '../data/path';
 import Base from '../layouts/Base.astro';
-import { main, small } from '../data/projects';
+import { cvs, education, languages, permits, type Entry } from '../data/cvs';
 import { site } from '../data/site';
-const jobs = main.filter((p) => p.slug !== 'bizpulse');
+const to = (h: string) => (h.startsWith('/') ? path(h) : h);
+const parts = (c: (typeof cvs)[number]): [string, Entry[]][] => [['Education', education], ['Experience', c.experience], ['Projects', c.projects]];
 ---
-<Base title="CV" description="The CV of Alejandro Helmrich, computer science and AI student in Madrid.">
-  <article class="wrap section cv">
-    <header class="stack" style="gap:12px"><h1>Alejandro Helmrich</h1><p class="lead">I like taking an idea all the way from first design to something people can use. My work covers web platforms, language models, recommendation systems and computer vision, mostly in Python and TypeScript.</p>
-      <p class="links">{site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}<a href={site.linkedin}>LinkedIn</a><a href={site.github}>GitHub</a><button type="button" class="btn" data-print hidden>Print or save as PDF</button></p></header>
-    <section><h2>Experience</h2><div class="item"><h3>Full-stack software engineer intern, BizPulse</h3><p class="quiet">Part-time, January to October 2026</p><ul>
-      <li>Built and launched a finance interview-prep platform with Next.js, Supabase and Stripe: 60 multi-phase cases with inputs that change per run, row-level security in Postgres, leagues and paid plans.</li>
-      <li>Built a two-pass grader for free-text answers: deterministic rubric rules, then a multilingual MPNet bi-encoder in-app through ONNX Runtime, with no API cost per answer.</li>
-      <li>Fine-tuned it with contrastive learning on 3,480 pairs, traced the lack of gain to verbatim positives and false negatives, and rebuilt the benchmark: from an inflated 92.5% to an honest 80% accuracy (88.9% precision).</li>
-      <li>Traced weeks of silent fallback to a native binary missing from the serverless bundle, and quantised the model from 1.1 GB FP32 to 279 MB int8.</li></ul></div></section>
-    <section><h2>Education</h2><div class="item"><h3>Computer Science and Artificial Intelligence, IE University</h3><p class="quiet">Madrid, graduating July 2027</p><p>Exchange at Simon Fraser University, Vancouver, 2026.</p></div></section>
-    <section><h2>Projects</h2>{jobs.map((p) => <div class="item"><h3><a href={path(`/work/${p.slug}/`)}>{p.name}</a></h3><p class="quiet">{p.meta}{p.course && `, for ${p.course}`}. {p.stack.join(', ')}</p><p>{p.highlights ?? p.summary}</p></div>)}<p>Also: {small.map((s) => s.name).join(', ')}.</p></section>
-    <section><h2>Looking for</h2><p>Full-time jobs and internships in software engineering, AI, computer vision, security and cloud. In Spain or abroad.</p></section>
-  </article>
+<Base title="CV" description="The CVs of Alejandro Helmrich, computer science and AI student in Madrid: one for security, one for machine learning and software.">
+  <div class="wrap section page">
+    <div class="bar">
+      <h1>CV</h1>
+      <div class="tabs" role="group" aria-label="Which CV" hidden>{cvs.map((c, i) => <button type="button" data-cv={c.id} aria-pressed={i === 0}>{c.tab}</button>)}</div>
+      <button type="button" class="btn" data-print hidden>Print or save as PDF</button>
+    </div>
+    {cvs.map((c) => (
+      <article class="sheet" id={c.id} aria-label={`${c.tab} CV`}>
+        <header>
+          <h2 class="who">{site.name}</h2>
+          <p>Madrid, Spain</p>
+          <p>{site.email && <><a href={`mailto:${site.email}`}>{site.email}</a> | </>}<a href={site.linkedin}>LinkedIn</a> | <a href={site.github}>GitHub</a> | <a href={new URL(path('/'), Astro.site).href}>Portfolio</a></p>
+          <p>{permits}</p>
+        </header>
+        <section><h3>Summary</h3><p>{c.summary}</p></section>
+        {parts(c).map(([title, list]) => (
+          <section><h3>{title}</h3>{list.map((e) => (
+            <div class="item">
+              <div class="line"><h4>{e.href ? <a href={to(e.href)}>{e.name}</a> : e.name}{e.note && <em>, {e.note}</em>}</h4><span>{e.place ?? e.date}</span></div>
+              {e.role && <div class="line"><span>{e.role}</span><span>{e.date}</span></div>}
+              {e.line && <p>{e.line}</p>}
+              {e.points && <ul>{e.points.map((p) => <li>{p}</li>)}</ul>}
+            </div>
+          ))}</section>
+        ))}
+        <section><h3>Additional information</h3><ul><li><strong>Languages:</strong> {languages.map(([l, v]) => `${l} (${v})`).join(', ')}.</li><li><strong>Technologies and tools:</strong> {c.tools}</li></ul></section>
+      </article>
+    ))}
+  </div>
 </Base>
 <style is:global>
   @page { size: A4; margin: 11mm 14mm; }
 </style>
 <style>
-  .cv { max-width: 980px; } .cv section { margin-top: 48px; } .cv h2 { font-size: 30px; border-bottom: 2px solid var(--line); padding-bottom: 12px; margin-bottom: 20px; } .cv h3 { font: 700 22px/1.3 var(--text); letter-spacing: 0; }
-  .item { margin-bottom: 24px; display: grid; gap: 4px; } ul { padding-left: 1.1em; display: grid; gap: 6px; margin-top: 6px; } .links { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; margin-top: 8px; }
+  .page { max-width: 1140px; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-bottom: 32px; } .bar h1 { font-size: clamp(40px, 5vw, 72px); margin-right: auto; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; } .tabs[hidden] { display: none; }
+  .tabs button { min-height: 50px; padding: 0 22px; border: 2px solid var(--line); border-radius: 25px; background: none; font-weight: 600; } .tabs button[aria-pressed='true'] { background: var(--plum-3); border-color: var(--mauve); }
+  .sheet { background: var(--cream); color: var(--plum); border-radius: 8px; padding: clamp(24px, 6vw, 84px) clamp(20px, 6.5vw, 92px); font-size: 17.5px; line-height: 1.5; } .sheet + .sheet { margin-top: 32px; }
+  .sheet a:hover { color: #a3154a; } .sheet :focus-visible { outline-color: var(--plum); }
+  .sheet header { text-align: center; } .who { font-weight: 700; font-size: clamp(30px, 4vw, 50px); margin-bottom: 8px; }
+  section { margin-top: 30px; } h3 { font-size: 20px; border-bottom: 2px solid var(--plum); padding-bottom: 6px; margin-bottom: 12px; }
+  .item + .item { margin-top: 18px; } .line { display: flex; justify-content: space-between; gap: 4px 24px; font-weight: 600; } .line > :last-child { text-align: right; flex: none; }
+  h4 { margin: 0; font: 700 1.08em/1.45 var(--text); } h4 em { font-weight: 600; }
+  ul { padding-left: 1.3em; display: grid; gap: 5px; margin-top: 4px; }
+  @media (max-width: 640px) { .line { flex-direction: column; } .line > :last-child { text-align: left; font-weight: 500; } }
   @media print {
-    .cv { padding: 0; max-width: none; font-size: 9pt; line-height: 1.3; } .cv header { gap: 5pt !important; } .cv section { margin-top: 7pt; }
-    .cv h1 { font-size: 22pt; } .cv h2 { font-size: 12pt; margin-bottom: 4pt; padding-bottom: 2pt; border-bottom: 1px solid #999; } .cv h3 { font-size: 10pt; }
-    .item { margin-bottom: 5pt; gap: 1pt; break-inside: avoid; } ul { gap: 1pt; margin-top: 2pt; } .quiet { color: #444; font-size: 9pt; } .btn { display: none; } .lead { font-size: 10pt; line-height: 1.35; }
+    .page { padding: 0; max-width: none; } .bar { display: none; }
+    .sheet { background: none; color: #000; padding: 0; border-radius: 0; font-size: 9.2pt; line-height: 1.31; } .sheet + .sheet { margin-top: 0; break-before: page; }
+    .who { font-size: 19pt; margin-bottom: 2pt; } section { margin-top: 7pt; } h3 { font-size: 10pt; border-bottom: 1px solid #000; padding-bottom: 1.5pt; margin-bottom: 3.5pt; }
+    .item { break-inside: avoid; } .item + .item { margin-top: 5pt; } .line { flex-direction: row; } .line > :last-child { text-align: right; font-weight: 600; } ul { gap: 0.8pt; margin-top: 1pt; }
   }
 </style>
 <script>
-  const b = document.querySelector<HTMLButtonElement>('[data-print]'); if (b) { b.hidden = false; b.addEventListener('click', () => print()); }
+  // Without JavaScript both CVs show, one after the other. /cv/#ml links straight to the second.
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-cv]')], sheets = [...document.querySelectorAll<HTMLElement>('.sheet')];
+  const show = (id: string) => { sheets.forEach((s) => { s.hidden = s.id !== id; }); tabs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cv === id))); };
+  const fromLink = () => { const id = location.hash.slice(1); show(sheets.some((s) => s.id === id) ? id : sheets[0].id); };
+  document.querySelector<HTMLElement>('.tabs')!.hidden = false; fromLink(); addEventListener('hashchange', fromLink);
+  if (location.hash) scrollTo(0, 0);
+  tabs.forEach((b) => b.addEventListener('click', () => { show(b.dataset.cv!); history.replaceState(null, '', `#${b.dataset.cv}`); }));
+  const print = document.querySelector<HTMLButtonElement>('[data-print]')!; print.hidden = false; print.addEventListener('click', () => window.print());
 </script>

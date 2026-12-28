@@ -41,14 +41,14 @@ const alts: Record<string, string> = {
     <div class="wrap section stack" style="gap:clamp(44px,5vw,72px)">
       <div class="head" style="margin:0">
         <h2 id="biz" class="giant">BizPulse</h2>
-        <p class="lead">When I joined, the company had a community and no product. Ten months later it had a live interview-prep platform on Next.js, Supabase and Stripe, with its own ML grader. I built it.</p>
+        <p class="lead">I was the full-stack engineer here from January to October 2026. When I joined, the company had a community and no product. When I left, it had a live interview-prep platform on Next.js, Supabase and Stripe, with its own ML grader.</p>
       </div>
       <HotSeat />
       <p class="quiet" style="margin-top:-28px">A small version made for this site. The ranks are the real ones, but the climb takes 18,000 XP, not five answers.</p>
       <div class="cols" style="--col:300px">
         <div class="stack" style="gap:8px"><h3>60 full cases</h3><p>Nine types, from LBOs to market sizing. Multi-phase, with inputs that change on every run and scoring per skill.</p></div>
         <div class="stack" style="gap:8px"><h3>Six ways to train</h3><p>Multiple choice, mental maths, numerical tests, timed hot seat, mixed rounds and full cases.</p></div>
-        <div class="stack" style="gap:8px"><h3>Isolation in the database</h3><p>Email and Google sign-in through Supabase, with row-level security in Postgres deciding what each user can read.</p></div>
+        <div class="stack" style="gap:8px"><h3>The server never trusts you</h3><p>Expected answers are recomputed on the server from a stored seed, and Postgres row-level security decides what each user can read.</p></div>
       </div>
       <div class="split top stories">
         <article class="stack"><h3>Free-text grading with no LLM bill</h3><p>Deterministic keyword rules run first. Then a multilingual MPNet bi-encoder looks for the rubric ideas they missed. It’s an int8 ONNX model running in the app, 279 MB instead of 1.1 GB, so there’s no API cost per answer.</p></article>
