@@ -1,16 +1,16 @@
 ---
 import joints from '../data/set-joints.json';
 const reps = [
-  [1, 'Full pull. The bar comes right down to your chest.'], [1, 'Same again. Nice and even.'], [0.98, 'Still hitting full depth.'], [1, 'Full pull, no swinging.'],
-  [0.97, 'Good. Your pace is holding.'], [0.94, 'Slightly short. You may be getting tired.'], [0.72, 'The bar stops at your chin. This one only counts as a partial.'], [0.58, 'Half a rep. Drop the weight, or stop at six.'],
+  [1, 'Full range. The bar reaches your chest, and this rep sets the reference.'], [1, 'Same again. Nice and even.'], [0.98, 'Still hitting full depth.'], [1, 'Full pull, no swinging.'],
+  [0.97, 'Good. Your pace is holding.'], [0.94, 'Down 6% on your first rep. Early sign of fatigue.'], [0.72, 'The bar stops at your chin. Below threshold, so it counts as a partial.'], [0.58, 'Down 42% on your first rep. Drop the weight, or stop at six.'],
 ] as [number, string][];
 ---
 <div class="report" data-joints={JSON.stringify(joints)} data-reps={JSON.stringify(reps)}>
   <div class="top">
     <div class="film"><canvas class="cam" role="img" aria-label="A 3D athlete doing a set of eight lat pulldowns, with tracked joints and the target height for the bar"></canvas></div>
-    <div class="verdict" aria-live="polite"><p>Rep <span class="n">7</span> of 8</p><p class="pct display">72%</p><p>of a full pull</p><p class="note">{reps[6][1]}</p></div>
+    <div class="verdict" aria-live="polite"><p>Rep <span class="n">7</span> of 8</p><p class="pct display">72%</p><p>of full range of motion</p><p class="note">{reps[6][1]}</p></div>
   </div>
-  <div class="wave"><canvas aria-hidden="true"></canvas><div role="group" aria-label="Pick a rep">{reps.map(([v], i) => <button type="button" aria-pressed={i === 6} aria-label={`Rep ${i + 1}, ${Math.round(v * 100)} percent of a full pull`}>{i + 1}</button>)}</div></div>
+  <div class="wave"><canvas aria-hidden="true"></canvas><div role="group" aria-label="Pick a rep">{reps.map(([v], i) => <button type="button" aria-pressed={i === 6} aria-label={`Rep ${i + 1}, ${Math.round(v * 100)} percent of full range of motion`}>{i + 1}</button>)}</div></div>
 </div>
 <style>
   .report { background: var(--plum-2); border-radius: var(--radius); overflow: hidden; }

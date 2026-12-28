@@ -44,7 +44,7 @@ Interactive pieces in `src/components/`:
 
 1. Thesis. The lifts are **lat pulldown, bench press and pull-up**. Never squats.
 2. BizPulse. His job, and the largest section after the hero. Go deep, never shrink it to a card.
-3. Bigger projects, in the order of `main` in `projects.ts`. NASDAQ-NLP and GPU Monte Carlo belong here, not under small ones. Each has its own page.
+3. Bigger projects, in the order of `main` in `projects.ts`. AI Ticket Resolution comes first. NASDAQ-NLP and GPU Monte Carlo belong here, not under small ones. Each has its own page, and class projects name their class (`course`) and connect the content to it.
 4. Smaller ones (`small`). Cards only.
 
 ## The look
@@ -59,7 +59,8 @@ The idea is that the site sees the world like a depth camera. Every project is a
 
 ## Writing
 
-- Plain, short, specific, a bit of personality. A recruiter with no technical background should follow it.
+- Written for engineers. Name the method, the parameter, the trade-off and the failure. Real formulas, tables and short code blocks (`src/components/Code.astro`) are welcome.
+- Still short and direct. Headlines and first sentences should make sense to a recruiter who skips the rest.
 - Explain what happened, not how impressive it was. No "passionate", "leveraging", "cutting-edge".
 - First person for his work, "we" for team work.
 - British spelling.
@@ -93,17 +94,17 @@ The idea is that the site sees the world like a depth camera. Every project is a
 
 **Thesis** (November 2026 to now): "Automated Exercise Technique Assessment Using Computer Vision and Multimodal Learning". Pose estimation, vision-language models, LLM feedback. So far: the system design, his own labelling tool, first footage.
 
-**Movie Recommender** (team, February to May 2026): his part is online learning (step 0.05, norm cap 10), model training, 314 tests, three CI workflows. NDCG@10: Item-CF 0.223, BPR 0.187, ALS 0.183 (shipped), SVM 0.147.
+**Movie Recommender** (team, February to May 2026, class: Chatbots and Recommendation Engines): his part is online learning, 314 tests and three CI workflows. Update: u + η·r·v with η = 0.05·(1 + 0.2/√(1+n)), norm cap 10, r = ±1 or ±2 supercharged. Vector lookup: Redis, Postgres, ALS embedding, mean of all users. Genre bonus 0.01/√(1+shown). ALS: 32 factors, regularisation 0.1, 17 iterations, alpha 15. NDCG@10: Item-CF 0.223, BPR 0.187, ALS 0.183 (shipped), SVM 0.147. Team: Neo4j explanations (100 ms budget), LangGraph ReAct chatbot.
 
-**NASDAQ-NLP** (team of eight, April 2026): 620 calls, 19 firms, 2007 to 2025. Effect of negative tone -8.92, positive +3.31, p = 0.042. Out-of-sample R² 0.057, direction accuracy 59.6%. His part: the Streamlit dashboard with "Try It Yourself", CI and unit tests.
+**NASDAQ-NLP** (team of eight, April 2026, class: Natural Language Processing and Semantic Analysis): 620 calls, 19 firms, 2007 to 2025; train 2016-2018 (about 155), test 2019-2020 (about 187). Keep the two specifications apart: with controls, negative -8.92, positive +3.31, Wald p = 0.042, out-of-sample R² -0.086; word list only, p = 0.485, R² +0.057. Q&A -10.3 vs prepared +1.82, but p = 0.218 there. Best direction accuracy 59.6%, AUC 0.600. His part: the Streamlit dashboard with "Try It Yourself", CI and unit tests.
 
-**GPU Monte Carlo** (team, November to December 2025): 15 European indices, counts days where five or more fall over 2%, 100 million trials. Python, C, OpenMP, MPI, CUDA. Team result: about 188,000 to 36 million simulations a second, 192 times faster. His part: strong and weak scaling analysis, structured OpenMP logging. Keep that split clear.
+**GPU Monte Carlo** (team, November to December 2025, class: High Performance Computing): P(at least k of N indices fall more than x in a day), R = μ + L·Z. Benchmark at 100 million trials, k = 5, x = 2%, nine indices: C 56,995 ms, OpenMP 70,670 ms, CUDA 2,773 ms. README: Python about 188,000 a second, CUDA 36 million, 192 times. CUDA vs single-core C is about 21 times. OpenMP is slower because all threads share one generator in a critical section. The repo has Python, C, OpenMP and CUDA backends. His part: strong and weak scaling analysis, structured OpenMP logging. Keep that split clear.
 
-**Guild Economy Toolkit** (solo, built with Claude Code, 2026): crafting and refining planners for Albion Online, a loot checker with in-browser text recognition and 64-bit icon fingerprints, about 300 tests.
+**Guild Economy Toolkit** (solo, built with Claude Code, 2026): crafting and refining planners for Albion Online (greedy allocation run twice, profit per focus and return on capital), and a loot checker: five-second witness merge, net deposits, in-browser Tesseract, 64-bit dHash with a distance cut-off of 10 and margin of 4 (starting values, not calibrated). About 300 tests.
 
-**AI Ticket Resolution** (team of six, November to December 2025): his part is product scope, six-stage CI, coverage 52% to 71%, 508+ tests, article cache in Redis.
+**AI Ticket Resolution** (team of six, November to December 2025, class: Software Development and DevOps): frame it as a DevOps project. His part: product scope, six-stage GitHub Actions CI (lint and security, unit, smoke, integration, regression, end to end), Docker test environment, coverage 52% to 71%, 508+ tests, Redis cache (clustering 30 days keyed by SHA-256 of sorted titles, articles one year). Team: Terraform, Ansible, tag-triggered deploy, Prometheus and Grafana, LLM clustering, LangGraph retrieval.
 
-**Packet Sniffer** (team of three, 2024): his part is the raw-socket TCP sender.
+**Packet Sniffer** (team of three, 2024): his part is the raw-socket sender that crafts IPv4 and TCP SYN headers and both checksums. Team: libpcap in promiscuous mode, BPF filter for IPv4, CSV into a Streamlit dashboard.
 
 ## Technical rules
 
@@ -111,6 +112,7 @@ The idea is that the site sees the world like a depth camera. Every project is a
 - `astro dev` doesn't send `public/_headers`. After adding scripts or assets, test the built site on a host preview too.
 - Motion must stop with `prefers-reduced-motion` and the "Pause motion" button. Check `still()` from `src/scripts/cloud.ts` and listen for the `motionchange` event.
 - Everything works with a keyboard and at 390px wide, with no sideways scrolling.
+- Interactive pieces show their real numbers (vectors, angles, checksums), not just an animation.
 - Keep new images as WebP with `width`, `height` and `alt`.
 
 ## Adding a project

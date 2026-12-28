@@ -1,6 +1,6 @@
 ---
 import joints from '../data/hero-joints.json';
-const views = ['Camera', 'Depth', 'Surface', 'Body parts'];
+const views = ['RGB', 'Depth', 'Normals', 'Segmentation'];
 ---
 <div class="viewer" data-joints={JSON.stringify(joints)}>
   <div class="stage"><canvas role="img" aria-label="A 3D athlete on a pulldown machine, split into four views: camera, depth, surface direction and labelled body parts"></canvas></div>

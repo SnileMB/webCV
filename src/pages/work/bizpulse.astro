@@ -2,18 +2,33 @@
 import Project from '../../layouts/Project.astro';
 import Cloud from '../../components/Cloud.astro';
 import GraderDemo from '../../components/GraderDemo.astro';
+import Code from '../../components/Code.astro';
 const modes = [
-  ['Multiple choice', 'The technical concepts every interviewer expects you to know.'], ['Hot seat', 'Fast numerical answers against the clock.'],
-  ['Mental maths', 'The arithmetic you have to do out loud, with someone watching.'], ['Numerical test', 'Read a table, find the answer, beat the timer.'],
-  ['Mixed', 'Everything shuffled together, closer to a real interview.'], ['Full cases', 'Several phases, real data, numbers and open questions.'],
+  ['Multiple choice', 'Core technical concepts. Wrong answers go into a review queue.'], ['Hot seat', 'Numerical answers against a timer.'],
+  ['Mental maths', 'Arithmetic drills at interview pace.'], ['Numerical test', 'Read a table, work out the figure, beat the timer.'],
+  ['Mixed', 'Every format shuffled together, closer to a real interview.'], ['Full cases', 'Multi-phase cases with generated inputs and free-text questions.'],
 ];
 const ranks = [['Intern', 0], ['Analyst', 500], ['Associate', 2000], ['VP', 5000], ['Director', 10000], ['Partner', 18000]] as [string, number][];
+const trace = `// next.config.ts
+outputFileTracingIncludes: {
+  '**': [
+    './node_modules/onnxruntime-node'
+      + '/bin/napi-v6/linux/**',
+  ],
+}`;
+const flow = `answer
+  -> pass 1: keyword + number rules        matched ideas A
+  -> pass 2: embed answer and open ideas   matched ideas B
+  -> matched = A ∪ B
+  -> score   = matched / rubric
+
+pass 2 throws -> matched = A, semantic_status records it`;
 ---
 <Project slug="bizpulse" headline="From a community to a product" alt="A winners’ podium with three medals">
   <section class="wrap section">
     <div class="split top">
       <h2>There was no website, no product and no code</h2>
-      <div class="stack"><p class="lead">BizPulse helps students get into investment banking, private equity and consulting. When I started, it lived on LinkedIn, YouTube, podcasts and events.</p><p>I worked on both the product and the engineering, and took it from an empty repo to a public site and a paid platform. Students at CEU university tested it, and what they told us shaped the next versions.</p></div>
+      <div class="stack"><p class="lead">BizPulse prepares students for investment banking, private equity and consulting interviews. When I started, it lived on LinkedIn, YouTube, podcasts and events.</p><p>I took it from an empty repo to a live product on Next.js and Vercel: Supabase for Postgres and auth, Stripe for paid plans, and an embedding model running inside the app for grading. I worked on both product and engineering, and testing with CEU students shaped each version.</p></div>
     </div>
     <figure class="shot" style="margin-top:52px"><img src="/img/bizpulse-learn.webp" width="1456" height="716" alt="The BizPulse learning page in Spanish: six topics with scores, a skill radar, and the rank ladder from Intern to Partner" /></figure>
   </section>
@@ -24,45 +39,46 @@ const ranks = [['Intern', 0], ['Analyst', 500], ['Associate', 2000], ['VP', 5000
   </section>
 
   <section class="light"><div class="wrap section">
-    <div class="head"><h2>The cases were the hard part</h2><p class="lead">A real case interview is a conversation. I built a format that keeps that shape: structure the problem, run the numbers, think of ideas, then recommend something.</p></div>
+    <div class="head"><h2>The cases were the hard part</h2><p class="lead">A case interview is a conversation with state. I built a format that keeps that shape: structure the problem, run the numbers, generate ideas, then recommend.</p></div>
     <figure class="shot"><img src="/img/bizpulse-cases.webp" width="1456" height="770" loading="lazy" alt="The BizPulse case library in Spanish, with nine types of case" /></figure>
-    <div class="cols" style="margin-top:36px"><p><strong>60 cases in nine types,</strong> from valuation and buyouts to pricing and operations.</p><p><strong>New numbers each round,</strong> so you can’t just memorise the answer.</p><p><strong>Scored by skill,</strong> so you learn whether it’s your structure or your maths that lets you down.</p></div>
+    <div class="cols" style="margin-top:36px"><p><strong>60 cases in nine types,</strong> from valuation and LBOs to pricing and operations.</p><p><strong>Inputs change on every run,</strong> so the expected answers have to be computed from them. Memorising one doesn’t help.</p><p><strong>Scored per skill,</strong> so structure and arithmetic show up as separate weaknesses.</p></div>
   </div></section>
 
   <section class="wrap section">
-    <div class="head"><h2>Marking answers nobody can predict</h2><p>Sending every answer to a big language model would work, and would cost money each time someone pressed submit. We have free users. So I built a grader in two passes.</p></div>
+    <div class="head"><h2>Marking answers nobody can predict</h2><p>An LLM call per answer would work, and would put a cost and an external dependency on every submit from a free user. I built a two-pass matcher that runs in the app instead.</p></div>
     <GraderDemo />
-    <p class="quiet" style="margin-top:14px">The question here is an example. The scores are real: 25% to 100% was the first answer the second pass rescued.</p>
-    <div class="cols" style="margin-top:44px;--col:300px"><div class="stack" style="gap:8px"><h3>Pass one is strict</h3><p>It checks words and numbers against a rubric. Fast, free and predictable.</p></div><div class="stack" style="gap:8px"><h3>Pass two is generous</h3><p>A multilingual model compares meaning, so a right answer in unusual words still counts.</p></div><div class="stack" style="gap:8px"><h3>It can only help you</h3><p>The second pass can add points. It can never take away what the first one found.</p></div></div>
+    <p class="quiet" style="margin-top:14px">The question here is an example. The scores are real: 25% to 100% was the first production answer the second pass rescued, by matching three more rubric ideas.</p>
+    <div class="cols" style="margin-top:44px;--col:300px"><div class="stack" style="gap:8px"><h3>Pass one: rules</h3><p>Keyword and number matching against a rubric of expected ideas. Deterministic, cheap and easy to debug.</p></div><div class="stack" style="gap:8px"><h3>Pass two: embeddings</h3><p>A multilingual MPNet bi-encoder, exported to ONNX and run with transformers.js. It compares the answer with each rubric idea still missing, in Spanish or English.</p></div><div class="stack" style="gap:8px"><h3>Union, never override</h3><p>Pass two can only add matches. A bad similarity score can’t take away credit the rules already gave.</p></div></div>
+    <div style="margin-top:44px"><Code label="How a score is built" code={flow} /></div>
   </section>
 
   <section class="wrap" style="padding-bottom:var(--gap-y)">
     <div class="split top">
-      <div class="stack sticky"><h2>One bug was hiding two more</h2><p class="lead">For weeks, every written answer was marked on keywords alone. The clever half crashed on every request, and the safety net caught it so well that nobody could tell.</p></div>
+      <div class="stack sticky"><h2>One bug was hiding two more</h2><p class="lead">For weeks, production graded every written answer on keywords alone. Pass two threw <span class="mono">MODULE_NOT_FOUND</span> on each cold start, and the fallback handled it so well that nobody noticed.</p><Code label="The fix for layer two" code={trace} /></div>
       <ol class="layers">
-        <li><h3>The safety net hid it</h3><p>If the model fails, students still get a mark. That was the right choice, but nothing told us it was happening.</p></li>
-        <li><h3>A file never got deployed</h3><p>The model’s engine loads a file whose name is worked out while running. The deployment tool couldn’t see that, so it left the file behind.</p></li>
-        <li><h3>Then the app got too big</h3><p>With the file included, the function went over the host’s size limit.</p></li>
-        <li><h3>And the small model wasn’t small</h3><p>We thought it had been compressed months earlier. It was the full 1.1 GB under a different name.</p></li>
+        <li><h3>The fallback hid it</h3><p>Degrading to rules was the right behaviour. Doing it silently wasn’t: grades looked normal, only a bit harsher.</p></li>
+        <li><h3>A native binary never got deployed</h3><p><span class="mono">onnxruntime-node</span> builds the path to its binding at runtime. Vercel’s file tracer works statically, so it never saw the file and left it out of the bundle. Fine-tuned or base model, both failed the same way.</p></li>
+        <li><h3>Then the function got too big</h3><p>Tracing the Linux binaries pushed the shared function over Vercel’s default size limit, so it needed large-function support switched on.</p></li>
+        <li><h3>And the quantised model wasn’t</h3><p>The file labelled “quantized” held full FP32 weights, 1.1&nbsp;GB of them. I regenerated it as real int8.</p></li>
       </ol>
     </div>
-    <div class="panel size"><Cloud src="cubes" yaw={-0.35} ratio="1.5 / 1" label="A large cube beside a much smaller one, showing the model before and after compression" /><div class="stack"><h3 class="h">1.1&nbsp;GB down to 279&nbsp;MB</h3><p>I compressed it properly this time. It takes a quarter of the space and runs without a dedicated server.</p></div></div>
+    <div class="panel size"><Cloud src="cubes" yaw={-0.35} ratio="1.5 / 1" label="A large cube beside a much smaller one, showing the model before and after compression" /><div class="stack"><h3 class="h">1.1&nbsp;GB down to 279&nbsp;MB</h3><p>FP32 to int8 takes each weight from four bytes to one, which is where the 4x comes from. It’s what lets the model run in a serverless function with no inference server to pay for.</p></div></div>
   </section>
 
   <section class="cream"><div class="wrap section">
     <h2 class="drop">Then I made our score worse, from <s>92.5%</s> to 80%</h2>
-    <div class="split top" style="margin-top:44px"><div class="stack"><p class="lead">I’d fine-tuned the model on 3,480 made-up answer pairs, and it still couldn’t beat the original. So I stopped tuning and read the data.</p><p>Many of the “different wording” examples were nearly copies, so the model only learned what keywords already did. The test had the opposite problem: it marked some correct matches as wrong.</p></div><div class="stack"><p>I rebuilt the test to run the live grader, with five wrong ideas mixed in as decoys for every question. Accuracy fell to 80%, and precision came out at 88.9%.</p><p>It was a worse number and a much better test. After that, we could see whether a change really helped.</p></div></div>
+    <div class="split top" style="margin-top:44px"><div class="stack"><p class="lead">I fine-tuned the bi-encoder with contrastive learning on 3,480 synthetic pairs. It didn’t beat the zero-shot baseline, so I stopped tuning and read the data.</p><p><strong>Verbatim positives.</strong> Many “paraphrases” contained the anchor sentence almost word for word. The model could lower its loss with word overlap, which pass one already does.</p><p><strong>False negatives.</strong> With in-batch negatives, near-duplicate ideas in the same batch get pushed apart even though they mean the same thing. The retrieval test had the matching flaw: it accepted one right answer and marked equivalent ones wrong.</p></div><div class="stack"><p class="lead">I rebuilt the benchmark around the production matcher instead of a proxy retrieval task.</p><p>Across 93 rubrics, each idea now competes with five distractors. Accuracy went from 92.5% to 80%, with 88.9% precision.</p><p>Precision matters most here. Pass two only ever adds credit, so its characteristic mistake is rewarding a wrong answer.</p></div></div>
   </div></section>
 
   <section class="wrap section">
-    <div class="head"><h2>Making people want to come back</h2><p>Interview prep is lonely and slow. So it works like a game: daily goals, streaks, weekly leagues, and a career ladder you climb by practising.</p></div>
+    <div class="head"><h2>Making people want to come back</h2><p>XP, streaks, weekly leagues and a six-rank ladder. The gaps widen on purpose: 500 XP to the first promotion, 8,000 to the last.</p></div>
     <ol role="list" class="ladder">{ranks.map(([n, xp], i) => <li style={`--h:${22 + i * 15.6}%`}><strong>{n}</strong><span>{xp.toLocaleString('en-GB')} XP</span></li>)}</ol>
-    <div class="cols" style="margin-top:44px;--col:300px"><p><strong>A skill radar</strong> tracks six topics and builds each day’s session around your weakest one.</p><p><strong>Your mistakes come back.</strong> Wrong answers go into a review queue and turn up again later.</p><p><strong>53 short lessons</strong> take you from “what is a company?” to interview level.</p></div>
+    <div class="cols" style="margin-top:44px;--col:300px"><p><strong>A skill radar</strong> tracks accuracy across six topics and points each session at the weakest one.</p><p><strong>A review queue</strong> collects wrong answers and brings them back later.</p><p><strong>53 short lessons</strong> go from “what is a company?” to interview level.</p></div>
   </section>
 
   <section class="wrap split top" style="padding-bottom:var(--gap-y)">
-    <div class="stack"><h2>Who can see what</h2><p>People sign in with email or Google through Supabase, and pay through Stripe. The database itself decides which rows each person can read, so a bug in the interface can’t leak someone else’s data.</p><p>Universities will need their own sign-in one day. We planned where it fits, and chose not to build it until one signs up.</p></div>
-    <div class="stack"><h2>What I’d do differently</h2><ul class="stack" style="gap:14px;padding-left:1.1em"><li>Check that the model runs in production before trying to improve it.</li><li>Make every silent fallback visible to someone.</li><li>Read the test data by hand before believing a score.</li></ul><p><a href="https://medium.com/@alejandroHelmrich/free-grading-open-ended-interview-answers-without-an-llm-api-bill-553e2cee2eda">I wrote up the full story on Medium</a>.</p></div>
+    <div class="stack"><h2>Who can see what</h2><p>Supabase Auth handles email and Google OAuth. Authorisation lives in Postgres as row-level security, so isolation between users is enforced on every query, whatever the client sends.</p><p>Universities will want SSO over SAML or OIDC. We planned it with Clerk as the broker and left it unbuilt until one signs up.</p></div>
+    <div class="stack"><h2>What I’d do differently</h2><ul class="stack" style="gap:14px;padding-left:1.1em"><li>Treat packaging as part of the ML system. Prove inference works in production before tuning anything.</li><li>Alert on fallback rate. A status column nobody watches isn’t monitoring.</li><li>Audit positives and negatives by hand before trusting a metric.</li></ul><p><a href="https://medium.com/@alejandroHelmrich/free-grading-open-ended-interview-answers-without-an-llm-api-bill-553e2cee2eda">I wrote up the full story on Medium</a>.</p></div>
   </section>
 </Project>
 <style>

@@ -1,12 +1,21 @@
 ---
 import Project from '../../layouts/Project.astro';
 import PacketBuilder from '../../components/PacketBuilder.astro';
+import Code from '../../components/Code.astro';
+const sum = `uint16_t checksum(const uint16_t *p, size_t words) {
+  uint32_t s = 0;
+  while (words--) s += *p++;
+  while (s >> 16) s = (s & 0xffff) + (s >> 16);
+  return ~s;
+}`;
+const pseudo = [['0', 'Source address', '4'], ['4', 'Destination address', '4'], ['8', 'Zero', '1'], ['9', 'Protocol (6 for TCP)', '1'], ['10', 'TCP length', '2']];
 ---
 <Project slug="packet-sniffer" headline="Listening to the wire" alt="Blocks of data streaming through a steel ring">
   <section class="wrap section">
-    <div class="head"><h2>Every message starts like this</h2><p>I wrote the part that sends packets. Normally your computer fills these bytes in for you. In raw C, you fill in each one yourself, and one mistake means the packet gets dropped.</p></div>
-    <PacketBuilder /><p class="quiet" style="margin-top:14px">This only calculates. A web page can’t send raw packets, which is a good thing.</p>
+    <div class="head"><h2>40 bytes to say hello</h2><p>My part was the sender. A TCP connection opens with a SYN: a 20-byte IPv4 header, a 20-byte TCP header and no payload. With a raw socket you fill in each field yourself, in network byte order.</p></div>
+    <PacketBuilder /><p class="quiet" style="margin-top:14px">This rebuilds the packet in your browser and computes real checksums. It can’t send it, because web pages don’t get raw sockets.</p>
   </section>
-  <section class="light"><div class="wrap section split top"><h2>The checksum trap</h2><div class="stack"><p class="lead">A checksum is a small sum that proves nothing got scrambled on the way.</p><p>The one for TCP has a twist. It also covers the sender’s and receiver’s addresses, which aren’t in the TCP part at all. You build a fake header, add it to the sum, then throw it away. Miss that and everything looks right, but nobody ever answers.</p></div></div></section>
-  <section class="wrap section"><h2 style="margin-bottom:44px">The other half listens</h2><div class="cols" style="--col:300px"><div class="stack" style="gap:8px"><h3>Capture</h3><p>It takes in all the traffic the network card can see, with filters to keep only what matters.</p></div><div class="stack" style="gap:8px"><h3>Decode</h3><p>It peels each packet layer by layer: Ethernet, then IP, then TCP or UDP, then the contents.</p></div><div class="stack" style="gap:8px"><h3>Make sense of it</h3><p>A dashboard sorts traffic by service across 30 ports, ranks the busiest addresses, and flags any that send suspiciously much.</p></div></div></section>
+  <section class="light"><div class="wrap section"><div class="split top"><div class="stack"><h2>The checksum trap</h2><p class="lead">Both headers use the same sum: add 16-bit words, fold the carries back in, and invert.</p><p>The IP checksum covers only its own header. The TCP one also covers a 12-byte pseudo-header that is never transmitted, built from fields of the IP layer. It ties the segment to its addresses, so one delivered to the wrong host fails the check.</p><p>Get it wrong and nothing tells you. The receiver’s kernel drops the segment, and your SYN simply never gets a reply.</p></div><Code label="The internet checksum, RFC 1071 style" code={sum} /></div></div></section>
+  <section class="wrap section split top"><div class="stack"><h2>The header that isn’t there</h2><p>These 12 bytes go in front of the TCP header for the sum, and are then thrown away. Try it in the packet above: changing an address changes the TCP checksum too, even though the TCP header holds no addresses.</p></div><div class="scroll-x"><table><thead><tr><th scope="col">Offset</th><th scope="col">Pseudo-header field</th><th scope="col">Bytes</th></tr></thead><tbody>{pseudo.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody></table></div></section>
+  <section class="wrap" style="padding-bottom:var(--gap-y)"><h2 style="margin-bottom:44px">The other half listens</h2><div class="cols" style="margin-top:0px;--col:300px"><div class="stack" style="gap:8px"><h3>Capture</h3><p>libpcap opens the interface in promiscuous mode, with a compiled BPF filter for IPv4. Filtering in the kernel means unwanted packets are never copied to our program.</p></div><div class="stack" style="gap:8px"><h3>Decode</h3><p>A callback walks the headers by casting pointers: Ethernet, then IP, then TCP or UDP, then payload. Ports arrive big-endian, so they go through <span class="mono">ntohs</span>.</p></div><div class="stack" style="gap:8px"><h3>Analyse</h3><p>C writes CSV, and Python with Streamlit reads it. The dashboard labels traffic across 30+ service ports, ranks top talkers, and flags source IPs above a packet-volume threshold.</p></div></div><p class="quiet" style="margin-top:36px;max-width:860px">Known limit: the decoder assumes a 20-byte IP header. Packets carrying IP options are longer, and reading the header-length field would handle them.</p></section>
 </Project>

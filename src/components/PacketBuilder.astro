@@ -1,14 +1,14 @@
 <form class="pkt panel">
   <div class="f">
-    <h3>Build a TCP packet</h3>
-    <label data-f="src"><span>From</span><input name="src" value="192.0.2.10" inputmode="decimal" autocomplete="off" spellcheck="false" /></label>
-    <label data-f="dst"><span>To</span><input name="dst" value="198.51.100.7" inputmode="decimal" autocomplete="off" spellcheck="false" /></label>
-    <label data-f="sport"><span>From port</span><input name="sport" type="number" min="0" max="65535" value="51000" /></label>
-    <label data-f="dport"><span>To port</span><input name="dport" type="number" min="0" max="65535" value="443" /></label>
-    <label data-f="ttl"><span>Hops allowed</span><input name="ttl" type="number" min="1" max="255" value="64" /></label>
+    <h3>Build a TCP SYN</h3>
+    <label data-f="src"><span>Source IP</span><input name="src" value="192.0.2.10" inputmode="decimal" autocomplete="off" spellcheck="false" /></label>
+    <label data-f="dst"><span>Destination</span><input name="dst" value="198.51.100.7" inputmode="decimal" autocomplete="off" spellcheck="false" /></label>
+    <label data-f="sport"><span>Source port</span><input name="sport" type="number" min="0" max="65535" value="51000" /></label>
+    <label data-f="dport"><span>Dest. port</span><input name="dport" type="number" min="0" max="65535" value="443" /></label>
+    <label data-f="ttl"><span>TTL</span><input name="ttl" type="number" min="1" max="255" value="64" /></label>
     <p class="say" aria-live="polite"></p>
   </div>
-  <div class="bytes"><p class="quiet">The 40 bytes that go on the wire</p><div class="grid" aria-hidden="true"></div><p class="lead sums"></p></div>
+  <div class="bytes"><p class="quiet">IPv4 header, then TCP header</p><div class="grid" aria-hidden="true"></div><p class="lead sums"></p></div>
 </form>
 <style>
   .pkt { display: grid; grid-template-columns: 1fr 1.35fr; } .f, .bytes { padding: clamp(24px, 3vw, 44px); display: flex; flex-direction: column; gap: 14px; } .bytes { background: var(--plum-3); }
@@ -38,7 +38,7 @@
       const h = [0x45, 0, 0, 40, 0xd4, 0x31, 0, 0, v.ttl!, 6, 0, 0, ...s, ...d], c1 = sum16(h); [h[10], h[11]] = w(c1);
       const t = [...w(v.sport!), ...w(v.dport!), 0, 0, 0, 1, 0, 0, 0, 0, 0x50, 0x02, 0xfa, 0xf0, 0, 0, 0, 0], c2 = sum16([...s, ...d, 0, 6, 0, 20, ...t]); [t[16], t[17]] = w(c2);
       [...h, ...t].forEach((b, i) => { cells[i].textContent = hex(b); });
-      f.querySelector('.sums')!.innerHTML = `Checksums: <strong>${hex(c1, 4)}</strong> for the address part, <strong>${hex(c2, 4)}</strong> for the TCP part. Change any field and they change too.`;
+      f.querySelector('.sums')!.innerHTML = `IP checksum <strong>0x${hex(c1, 4)}</strong>, TCP checksum <strong>0x${hex(c2, 4)}</strong>. TTL only affects the first. Addresses affect both.`;
     }
     f.querySelectorAll<HTMLElement>('[data-f]').forEach((l) => { const on = (y: boolean) => AT[l.dataset.f!].forEach((i) => cells[i].classList.toggle('lit', y)); l.addEventListener('focusin', () => on(true)); l.addEventListener('focusout', () => on(false)); l.addEventListener('pointerenter', () => on(true)); l.addEventListener('pointerleave', () => { if (!l.contains(document.activeElement)) on(false); }); });
     f.addEventListener('input', run); run();

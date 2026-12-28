@@ -1,26 +1,32 @@
 ---
 import Project from '../../layouts/Project.astro';
 import TasteMap from '../../components/TasteMap.astro';
+import Code from '../../components/Code.astro';
 const models = [['Item-CF', 0.223], ['BPR', 0.187], ['ALS', 0.183], ['SVM', 0.147]] as [string, number][];
+const update = `r   = +1 like, -1 dislike, ±2 supercharged, 0 skip
+η   = 0.05 · (1 + 0.2 / √(1 + n))    n = swipes so far
+u  <- u + η · r · v
+if ‖u‖ > 10:  u <- 10 · u / ‖u‖`;
 ---
 <Project slug="movie-recommender" headline="A feed that learns while you swipe" alt="A fan of five movie cards">
   <section class="wrap section">
-    <div class="head"><h2>Your taste is a point on a map</h2><p>Every film has a position, and so do you. Like something and you move toward it. Dislike it and you move away.</p></div>
+    <div class="head"><h2>Your taste is a point on a map</h2><p>Matrix factorisation gives every film a vector v and every user a vector u, so that u·v predicts how much you’d like it. Each swipe moves u, and the ranking moves with it.</p></div>
     <TasteMap />
-    <p class="quiet" style="margin-top:14px">Made-up films on two dimensions. The real app uses many more, learned from MovieLens ratings.</p>
+    <p class="quiet" style="margin-top:14px">Made-up films in two dimensions, with a bigger step so you can see it move. The real model has 32 factors learned from MovieLens.</p>
   </section>
   <section class="light"><div class="wrap section split top">
-    <h2>What happens on each swipe</h2>
-    <ol class="stack" style="gap:18px;padding-left:1.2em"><li><strong>Find you.</strong> Load your taste from Redis. If it isn’t there, try the database, then the trained model. New here? Start from the average.</li><li><strong>Nudge you.</strong> Move your point a little. The step size adapts, and a cap stops one strong opinion from taking over.</li><li><strong>Save it.</strong> Redis gets it straight away. The database catches up in the background, so you never wait.</li><li><strong>Rank everything.</strong> Score every film you haven’t seen, with a small bonus for genres you haven’t tried.</li></ol>
+    <div class="stack"><h2>What happens on each swipe</h2><p class="lead">I built this layer. Retraining after every swipe is out of the question, so I update one vector in place.</p><Code label="The online update" code={update} /></div>
+    <ol class="stack" style="gap:18px;padding-left:1.2em"><li><strong>Load u.</strong> Redis first, then Postgres, then the trained ALS embedding. A new user starts from the mean of all user vectors.</li><li><strong>Update it.</strong> The learning rate starts about 20% higher and decays with your swipe count, so early swipes move you more. The norm cap stops u from growing without limit, which would let old taste drown out everything else.</li><li><strong>Persist it.</strong> Redis is written straight away. Postgres follows in a background task, so the request never waits for it.</li><li><strong>Rank.</strong> One matrix-vector product scores every unseen film, and <span class="mono">argpartition</span> picks the top n without a full sort. Genres you’ve rarely been shown get a bonus of 0.01/√(1 + times shown).</li></ol>
   </div></section>
   <section class="wrap section">
-    <div class="head"><h2>The best model didn’t win</h2><p>We trained four and compared the quality of their top ten picks. Item-CF scored highest. We shipped ALS anyway, because it answers faster and can update one person without retraining.</p></div>
+    <div class="head"><h2>The best model didn’t win</h2><p>For Chatbots and Recommendation Engines we trained four models on the same data. Item-CF had the best NDCG@10. We shipped implicit-feedback ALS anyway, because it serves faster and its user vectors can be updated one at a time, which is what makes live learning possible.</p></div>
     <ul role="list" class="bars">{models.map(([n, v]) => <li class:list={{ on: n === 'ALS' }}><span>{n}</span><span class="bar" style={`width:${(v / 0.223) * 100}%`}></span><span>{v.toFixed(3)}</span></li>)}</ul>
-    <p class="quiet" style="margin-top:14px">NDCG@10 on MovieLens 20M, trained on the past and tested on the future. Higher is better.</p>
+    <p class="quiet" style="margin-top:14px">NDCG@10 on MovieLens 20M. The split is chronological, so no model trains on swipes from its own future.</p>
+    <div class="cols" style="margin-top:44px;--col:300px"><div class="stack" style="gap:8px"><h3>ALS set-up</h3><p>32 factors, regularisation 0.1, 17 iterations. Confidence grows with the strength of the signal: 1 + 15·|r|.</p></div><div class="stack" style="gap:8px"><h3>Feed queue</h3><p>Recommendations are served from a Redis list of 15. When fewer than five remain, a background task refills it.</p></div><div class="stack" style="gap:8px"><h3>Closed loop</h3><p>Live swipes join the MovieLens data at the next training run, with user IDs offset by ten million to avoid collisions.</p></div></div>
   </section>
   <section class="wrap split top" style="padding-bottom:var(--gap-y)">
-    <div class="stack"><h2>314 tests</h2><p>I wrote them, and the three workflows that run them on every change. The integration tests use a real Postgres and a real Redis, because a fake database is very good at hiding real bugs.</p></div>
-    <div class="stack"><h2>It tells you why</h2><p>The team also built a knowledge graph in Neo4j. It explains each pick in a sentence, like sharing a director with something you loved.</p></div>
+    <div class="stack"><h2>314 tests</h2><p>I owned testing: unit tests across routers, database access, the feed manager and the online learner, plus integration tests against real Postgres 16 and Redis 7.2 with migrations applied. Three GitHub Actions workflows run lint and unit tests, integration, and coverage.</p></div>
+    <div class="stack"><h2>It explains, and it chats</h2><p>The team built a Neo4j knowledge graph on top. It finds the strongest path from things you’ve liked to the film on screen and turns it into a sentence. It gets 100 milliseconds. After that, the film is served without a reason rather than late.</p><p>The class covered chatbots as well as recommenders, so the team added an assistant: a LangGraph ReAct agent with two tools, film search and your taste profile. It may only mention films its tools return.</p></div>
   </section>
 </Project>
 <style>

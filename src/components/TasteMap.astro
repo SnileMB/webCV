@@ -3,7 +3,7 @@ const films = [['Heist', 0.8, 0.45], ['Space epic', 0.55, 0.85], ['Slow romance'
 ---
 <div class="taste panel" data-films={JSON.stringify(films)}>
   <div class="map"><svg viewBox="-110 -110 220 220" role="img" aria-label="A map of films. A dot marked You moves toward films you like."><g class="dots"></g><path class="trail" fill="none" stroke="#FFB45C" stroke-width="1.6" stroke-linejoin="round"></path><circle class="you" r="6" fill="#7CF3FF"></circle><text class="yl" fill="#7CF3FF" font-size="9" font-weight="700">You</text></svg></div>
-  <div class="side stack"><p class="quiet">Would you watch this?</p><p class="film display" aria-live="polite">Heist</p><div class="actions"><button type="button" class="btn" data-s="1">Yes</button><button type="button" class="btn skip" data-s="-1">No</button><button type="button" class="btn plain" data-reset>Start over</button></div><p class="next">Next up is whatever sits closest to you on the map.</p></div>
+  <div class="side stack"><p class="quiet">Would you watch this?</p><p class="film display" aria-live="polite">Heist</p><div class="actions"><button type="button" class="btn" data-s="1">Yes</button><button type="button" class="btn skip" data-s="-1">No</button><button type="button" class="btn plain" data-reset>Start over</button></div><p class="next">Next up is the unseen film with the highest u·v.</p></div>
 </div>
 <style>
   .taste { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; } .map { padding: 12px; } svg { display: block; width: 100%; height: auto; max-height: 520px; }
@@ -23,7 +23,7 @@ const films = [['Heist', 0.8, 0.45], ['Space epic', 0.55, 0.85], ['Slow romance'
       const p = `translate(${me[0] * 90}px, ${-me[1] * 90}px)`; $<SVGElement>('.you').style.transform = p; $<SVGElement>('.yl').style.transform = `${p} translate(9px, 3px)`;
       $('.trail').setAttribute('d', 'M' + trail.map(([x, y]) => `${x * 90} ${-y * 90}`).join('L'));
       labels.forEach(([c, t], i) => { const f = i === cur ? '#FFB45C' : seen.has(i) ? '#6b4d8c' : '#FFF0DA'; c.setAttribute('fill', f); t.setAttribute('fill', i === cur ? '#FFB45C' : seen.has(i) ? '#a58abd' : '#FFF0DA'); });
-      $('.film').textContent = cur < 0 ? 'That’s all of them' : films[cur][0]; r.querySelectorAll<HTMLButtonElement>('[data-s]').forEach((b) => { b.disabled = cur < 0; b.style.opacity = cur < 0 ? '0.4' : '1'; });
+      $('.next').textContent = `u = (${me.map((v) => v.toFixed(2)).join(', ')}), ‖u‖ = ${Math.hypot(...me).toFixed(2)}. Next up is the unseen film with the highest u·v.`; $('.film').textContent = cur < 0 ? 'That’s all of them' : films[cur][0]; r.querySelectorAll<HTMLButtonElement>('[data-s]').forEach((b) => { b.disabled = cur < 0; b.style.opacity = cur < 0 ? '0.4' : '1'; });
     }
     r.querySelectorAll<HTMLButtonElement>('[data-s]').forEach((b) => b.addEventListener('click', () => {
       if (cur < 0) return; const s = Number(b.dataset.s), f = films[cur]; me = [me[0] + s * 0.42 * f[1], me[1] + s * 0.42 * f[2]];

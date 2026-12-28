@@ -15,7 +15,7 @@ const rows = [['Mira', 'Royal bag', 1, 1], ['Mira', 'Ancient hammer', 2, 2], ['T
     const b = r.querySelector('button')!, row = r.querySelector<HTMLElement>('[data-key="Tobin-Avalonian staff"]')!, p = r.querySelector('.act p')!; let step = 0;
     b.addEventListener('click', () => {
       step = (step + 1) % 3;
-      if (step === 1) { p.textContent = 'Found the trade window. It reads “Mira”, and the icon matches the staff. Does that look right to you?'; b.textContent = 'Yes, clear it'; }
+      if (step === 1) { p.textContent = 'OCR reads “Mira” at 91% confidence. The icon is 5 bits from the staff, and the runner-up is 17. Does that look right to you?'; b.textContent = 'Yes, clear it'; }
       if (step === 2) { row.classList.replace('bad', 'cleared'); row.querySelector('.res')!.textContent = 'Traded to Mira'; p.textContent = 'Cleared. The tool only ever suggests. A person makes the call.'; b.textContent = 'Start over'; }
       if (step === 0) { row.classList.replace('cleared', 'bad'); row.querySelector('.res')!.textContent = '1 missing'; p.textContent = 'Tobin says he traded the staff to Mira, who handed it in. He has a screenshot.'; b.textContent = 'Check the screenshot'; }
     });

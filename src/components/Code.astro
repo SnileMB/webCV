@@ -1,0 +1,11 @@
+---
+interface Props { code: string; label: string }
+const { code, label } = Astro.props;
+---
+<figure class="code"><figcaption>{label}</figcaption><pre tabindex="0"><code>{code}</code></pre></figure>
+<style>
+  .code { background: var(--plum-2); color: var(--cream); border-radius: var(--radius); padding: clamp(20px, 2.4vw, 32px); min-width: 0; }
+  :global(.light) .code, :global(.cream) .code { background: var(--plum); }
+  figcaption { color: var(--mauve); margin-bottom: 14px; }
+  pre { margin: 0; overflow-x: auto; font: 400 16px/1.65 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+</style>

@@ -4,9 +4,9 @@ import Cloud from '../components/Cloud.astro';
 import { main, small } from '../data/projects';
 const rest = main.filter((p) => !['exercise-feedback', 'bizpulse'].includes(p.slug));
 const lifts = [
-  { src: 'pulldown', yaw: -2.5, name: 'Lat pulldown', ask: 'Did the bar reach your chest?' },
-  { src: 'bench', yaw: -1, name: 'Bench press', ask: 'Did both arms move together?' },
-  { src: 'pullup', yaw: 0.45, name: 'Pull-up', ask: 'Did your chin clear the bar?' },
+  { src: 'pulldown', yaw: -2.5, name: 'Lat pulldown', ask: 'Elbow flexion and bar path, with the machine hiding part of the body.' },
+  { src: 'bench', yaw: -1, name: 'Bench press', ask: 'Left and right symmetry, filmed from awkward angles.' },
+  { src: 'pullup', yaw: 0.45, name: 'Pull-up', ask: 'Range of motion against a fixed bar, with the whole body moving.' },
 ];
 const alts: Record<string, string> = {
   'movie-recommender': 'A fan of five movie cards made of points', 'nasdaq-nlp': 'A voice waveform made of points',
@@ -19,7 +19,7 @@ const alts: Record<string, string> = {
     <Cloud src="pulldown" yaw={0.55} hero label="A person doing a lat pulldown, drawn as thousands of points with the tracked joints on top" class="scene" />
     <div class="wrap words">
       <h1>Alejandro<br />Helmrich</h1>
-      <p class="lead">I teach computers to see how people train. Computer science and AI student in Madrid, open to jobs and internships.</p>
+      <p class="lead">I work on computer vision for exercise technique, and I ship full-stack and ML systems. Computer science and AI student in Madrid, open to jobs and internships.</p>
       <div class="actions"><a class="btn" href="/cv">Read my CV</a><a class="btn plain" href="#projects">See the projects</a></div>
     </div>
   </section>
@@ -27,7 +27,7 @@ const alts: Record<string, string> = {
   <section class="wrap section" aria-labelledby="thesis">
     <div class="head">
       <h2 id="thesis">Three lifts,<br />every rep measured</h2>
-      <p>My bachelor thesis watches gym footage, works out the exercise, measures each rep, and backs up its feedback with the exact moment in your video.</p>
+      <p>My bachelor thesis combines pose estimation, vision-language models and LLMs. It measures range of motion and consistency per rep, and links every comment to the frames behind it.</p>
     </div>
     <ul role="list" class="cols" style="--col:300px;--g:16px">
       {lifts.map((l) => <li class="panel"><Cloud src={l.src} yaw={l.yaw} ratio="1 / 1.05" label={`A person doing a ${l.name.toLowerCase()}`} /><div class="cap"><h3>{l.name}</h3><p>{l.ask}</p></div></li>)}
@@ -39,17 +39,17 @@ const alts: Record<string, string> = {
     <div class="wrap section stack" style="gap:clamp(44px,5vw,72px)">
       <div class="head" style="margin:0">
         <h2 id="biz" class="giant">BizPulse</h2>
-        <p class="lead">When I joined, the company had a community and no product. Ten months later it had a live platform that trains people for finance interviews. I built it.</p>
+        <p class="lead">When I joined, the company had a community and no product. Ten months later it had a live interview-prep platform on Next.js, Supabase and Stripe, with its own ML grader. I built it.</p>
       </div>
       <figure class="shot"><img src="/img/bizpulse-cases.webp" width="1456" height="770" alt="The BizPulse case library in Spanish, with nine types of case from valuation to operations" /></figure>
       <div class="cols" style="--col:300px">
-        <div class="stack" style="gap:8px"><h3>60 full cases</h3><p>Nine types, from LBOs to market sizing. Each one runs in phases, with numbers that change every time.</p></div>
-        <div class="stack" style="gap:8px"><h3>Six ways to train</h3><p>Quick-fire maths, table tests, multiple choice, mixed rounds, full cases, and a hot seat against the clock.</p></div>
-        <div class="stack" style="gap:8px"><h3>A reason to come back</h3><p>XP, streaks, weekly leagues and a ladder from Intern to Partner, plus a radar that finds your weak spot.</p></div>
+        <div class="stack" style="gap:8px"><h3>60 full cases</h3><p>Nine types, from LBOs to market sizing. Multi-phase, with inputs that change on every run and scoring per skill.</p></div>
+        <div class="stack" style="gap:8px"><h3>Six ways to train</h3><p>Multiple choice, mental maths, numerical tests, timed hot seat, mixed rounds and full cases.</p></div>
+        <div class="stack" style="gap:8px"><h3>Isolation in the database</h3><p>Email and Google sign-in through Supabase, with row-level security in Postgres deciding what each user can read.</p></div>
       </div>
       <div class="split top stories">
-        <article class="stack"><h3>It reads written answers, for free</h3><p>Two people can be right in completely different words. My grader checks the key ideas first, then uses a language model to catch the ones you phrased your own way. It runs inside the app itself, so no answer costs anything in API fees.</p></article>
-        <article class="stack"><h3>It was broken for weeks, and nobody noticed</h3><p>The clever half was crashing on every request and quietly falling back to keywords. I tracked it down to one missing file in the deployment. Fixing that uncovered two more problems hiding behind it.</p></article>
+        <article class="stack"><h3>Free-text grading with no LLM bill</h3><p>Deterministic keyword rules run first. Then a multilingual MPNet bi-encoder looks for the rubric ideas they missed. It’s an int8 ONNX model running in the app, 279 MB instead of 1.1 GB, so there’s no API cost per answer.</p></article>
+        <article class="stack"><h3>It was broken for weeks, and nobody noticed</h3><p>The embedding pass threw on every cold start and silently fell back to keywords. The cause was a native ONNX binary that Vercel’s static file tracing couldn’t see. Fixing it exposed two more faults behind it.</p></article>
       </div>
       <div class="actions"><a class="btn dark" href="/work/bizpulse">Read the whole story</a><a class="btn plain" href="https://bizpulse.es">Visit BizPulse</a></div>
     </div>
@@ -65,7 +65,7 @@ const alts: Record<string, string> = {
             <h3 class="rt"><a href={`/work/${p.slug}`}>{p.name}</a></h3>
             <p>{p.summary}</p>
             {p.mine && <p><strong>My part.</strong> {p.mine}</p>}
-            <p class="quiet">{p.meta}</p>
+            <p class="quiet">{p.meta}{p.course && <><br />Class: {p.course}</>}</p>
           </div>
         </article>
       ))}

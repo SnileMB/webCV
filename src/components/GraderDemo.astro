@@ -10,7 +10,7 @@ const ideas = [
 <div class="demo panel">
   <div class="q"><p class="quiet">Question</p><h3>Depreciation goes up by 10. What happens to cash?</h3><p class="quiet" style="margin-top:22px">Someone’s answer</p><p class="lead">“Net income goes down by about 7, but no money actually left, so you put the 10 back. You’re left with a bit more in the bank, because you handed less to the government.”</p></div>
   <div class="a">
-    <div class="sw" role="group" aria-label="Which passes to run"><button type="button" aria-pressed="true" data-pass="1">Keywords only</button><button type="button" aria-pressed="false" data-pass="2">Keywords, then meaning</button></div>
+    <div class="sw" role="group" aria-label="Which passes to run"><button type="button" aria-pressed="true" data-pass="1">Pass one</button><button type="button" aria-pressed="false" data-pass="2">Pass one + two</button></div>
     <ul role="list">{ideas.map((i) => <li data-by={i.by}><span class="dot" aria-hidden="true"></span><span><strong>{i.idea}</strong><span class="said">{i.said}</span></span></li>)}</ul>
     <p class="score display" aria-live="polite">25%</p>
   </div>

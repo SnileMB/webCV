@@ -9,23 +9,23 @@ const jobs = main.filter((p) => p.slug !== 'bizpulse');
     <header class="stack" style="gap:12px"><h1>Alejandro Helmrich</h1><p class="lead">I like taking an idea all the way from first design to something people can use. My work covers web platforms, language models, recommendation systems and computer vision, mostly in Python and TypeScript.</p>
       <p class="links">{site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}<a href={site.linkedin}>LinkedIn</a><a href={site.github}>GitHub</a><button type="button" class="btn" data-print hidden>Print or save as PDF</button></p></header>
     <section><h2>Experience</h2><div class="item"><h3>Full-stack software engineer intern, BizPulse</h3><p class="quiet">Part-time, January to October 2026</p><ul>
-      <li>Built and launched a finance interview-prep platform with Next.js, Supabase and Stripe: 60 case studies with changing numbers, ranks, leaderboards and paid plans.</li>
-      <li>Built a grader for written answers that combines rubric rules with multilingual sentence embeddings, with no API cost per answer.</li>
-      <li>Found flaws in the training data and the benchmark, then replaced an inflated 92.5% with a trustworthy 80% accuracy (88.9% precision).</li>
-      <li>Traced weeks of silently degraded grading to a missing file in deployment, and cut the model from 1.1 GB to 279 MB.</li></ul></div></section>
+      <li>Built and launched a finance interview-prep platform with Next.js, Supabase and Stripe: 60 multi-phase cases with inputs that change per run, row-level security in Postgres, leagues and paid plans.</li>
+      <li>Built a two-pass grader for free-text answers: deterministic rubric rules, then a multilingual MPNet bi-encoder in-app through ONNX Runtime, with no API cost per answer.</li>
+      <li>Fine-tuned it with contrastive learning on 3,480 pairs, traced the lack of gain to verbatim positives and false negatives, and rebuilt the benchmark: from an inflated 92.5% to an honest 80% accuracy (88.9% precision).</li>
+      <li>Traced weeks of silent fallback to a native binary missing from the serverless bundle, and quantised the model from 1.1 GB FP32 to 279 MB int8.</li></ul></div></section>
     <section><h2>Education</h2><div class="item"><h3>Computer Science and Artificial Intelligence, IE University</h3><p class="quiet">Madrid, graduating July 2027</p><p>Exchange at Simon Fraser University, Vancouver, 2026.</p></div></section>
-    <section><h2>Projects</h2>{jobs.map((p) => <div class="item"><h3><a href={`/work/${p.slug}`}>{p.name}</a></h3><p class="quiet">{p.meta}. {p.stack.join(', ')}</p><p>{p.mine ?? p.summary}</p></div>)}<p>Also: {small.map((s) => s.name).join(', ')}.</p></section>
+    <section><h2>Projects</h2>{jobs.map((p) => <div class="item"><h3><a href={`/work/${p.slug}`}>{p.name}</a></h3><p class="quiet">{p.meta}{p.course && `, for ${p.course}`}. {p.stack.join(', ')}</p><p>{p.mine ?? p.summary}</p></div>)}<p>Also: {small.map((s) => s.name).join(', ')}.</p></section>
     <section><h2>Looking for</h2><p>Full-time jobs and internships in software engineering, AI, computer vision, security and cloud. In Spain or abroad.</p></section>
   </article>
 </Base>
 <style is:global>
-  @page { size: A4; margin: 14mm 15mm; }
+  @page { size: A4; margin: 11mm 14mm; }
 </style>
 <style>
   .cv { max-width: 980px; } .cv section { margin-top: 48px; } .cv h2 { font-size: 30px; border-bottom: 2px solid var(--line); padding-bottom: 12px; margin-bottom: 20px; } .cv h3 { font: 700 22px/1.3 var(--text); letter-spacing: 0; }
   .item { margin-bottom: 24px; display: grid; gap: 4px; } ul { padding-left: 1.1em; display: grid; gap: 6px; margin-top: 6px; } .links { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; margin-top: 8px; }
   @media print {
-    .cv { padding: 0; max-width: none; font-size: 9pt; line-height: 1.35; } .cv header { gap: 5pt !important; } .cv section { margin-top: 9pt; }
+    .cv { padding: 0; max-width: none; font-size: 9.3pt; line-height: 1.33; } .cv header { gap: 5pt !important; } .cv section { margin-top: 7pt; }
     .cv h1 { font-size: 22pt; } .cv h2 { font-size: 12pt; margin-bottom: 4pt; padding-bottom: 2pt; border-bottom: 1px solid #999; } .cv h3 { font-size: 10pt; }
     .item { margin-bottom: 5pt; gap: 1pt; break-inside: avoid; } ul { gap: 1pt; margin-top: 2pt; } .quiet { color: #444; font-size: 9pt; } .btn { display: none; } .lead { font-size: 10pt; line-height: 1.35; }
   }

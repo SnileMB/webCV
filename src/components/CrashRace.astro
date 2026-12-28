@@ -1,7 +1,7 @@
 <div class="race panel pad">
-  <div class="top"><div class="stack" style="gap:8px"><h3>Race your own computer</h3><p>Two million simulations, first on one core, then on all of them.</p></div><button type="button" class="btn">Run it</button></div>
+  <div class="top"><div class="stack" style="gap:8px"><h3>Race your own computer</h3><p>Two million trials of a one-factor Gaussian model, in Web Workers. First one core, then all of them.</p></div><button type="button" class="btn">Run it</button></div>
   <ul role="list"><li><span>One core</span><span class="track"><span class="fill" data-bar="0"></span></span><output data-out="0">Not run yet</output></li><li><span>All cores</span><span class="track"><span class="fill all" data-bar="1"></span></span><output data-out="1">Not run yet</output></li></ul>
-  <p class="msg" aria-live="polite">Nothing leaves your browser.</p>
+  <p class="msg" aria-live="polite">15 indices, correlation 0.6, daily volatility 1.1%. Nothing leaves your browser.</p>
 </div>
 <style>
   .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }
@@ -28,7 +28,7 @@
       try {
         const a = await run(1); bar(0, 1); out(0, `${(a.ms / 1000).toFixed(2)} s`); out(1, 'Running…');
         const b = await run(cores); bar(1, Math.min(1, b.ms / a.ms)); out(1, `${(b.ms / 1000).toFixed(2)} s on ${cores}`);
-        msg.textContent = `All cores were ${(a.ms / b.ms).toFixed(1)} times faster. In this simplified market, five or more indices crash together on ${(b.p * 100).toFixed(1)}% of days.`;
+        msg.textContent = `Speed-up ${(a.ms / b.ms).toFixed(1)}x on ${cores} workers, ${Math.round((a.ms / b.ms / cores) * 100)}% parallel efficiency. Estimated P(five or more of 15 fall over 2%) = ${(b.p * 100).toFixed(2)}% ± ${(196 * Math.sqrt((b.p * (1 - b.p)) / TOTAL)).toFixed(2)}.`;
       } catch { msg.textContent = 'Your browser blocked the background workers, so this can’t run here.'; }
       btn.disabled = false; btn.textContent = 'Run it again';
     });
