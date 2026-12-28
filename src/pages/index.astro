@@ -17,23 +17,28 @@ const alts: Record<string, string> = {
 };
 ---
 <Base>
+  <Fragment slot="head">
+    <link rel="preload" as="fetch" crossorigin="anonymous" href={path('/clouds/manifest.json')} />
+    <link rel="preload" as="fetch" crossorigin="anonymous" href={path('/clouds/pulldown-first.bin')} />
+  </Fragment>
   <section class="hero">
     <Cloud src="pulldown" yaw={0.55} hero label="A person doing a lat pulldown, drawn as thousands of points with the tracked joints on top" class="scene" />
     <div class="wrap words">
       <h1>Alejandro<br />Helmrich</h1>
-      <p class="lead">Currently exploring how computer vision can help us improve exercise technique for gym workouts for my thesis. Interested in ML systems, CV, cyber security and full-stack development. Computer Science and AI fourth-year student, open to jobs and internships.</p>
+      <p class="lead">Currently exploring how computer vision can help us improve exercise technique for gym workouts for my thesis. Interested in ML systems, computer vision, cyber security and full-stack development. Computer Science and AI fourth-year student, open to jobs and internships.</p>
       <div class="actions"><a class="btn" href={path('/cv/')}>Read my CV</a><a class="btn plain" href="#projects">See the projects</a></div>
     </div>
   </section>
 
   <section class="wrap section" aria-labelledby="thesis">
     <div class="head">
-      <h2 id="thesis">Three lifts,<br />every rep measured</h2>
-      <p>My bachelor thesis combines pose estimation, vision-language models and LLMs. It measures range of motion and consistency per rep, and links every comment to the frames behind it.</p>
+      <h2 id="thesis">Three lifts,<br />rep by rep</h2>
+      <p>My bachelor thesis, in progress until July 2027. The goal is to measure range of motion and consistency per rep with pose estimation, then have vision-language models and LLMs explain it, with every comment linked to the frames behind it.</p>
     </div>
     <ul role="list" class="cols" style="--col:300px;--g:16px">
       {lifts.map((l) => <li class="panel"><Cloud src={l.src} yaw={l.yaw} ratio="1 / 1.05" label={`A person doing a ${l.name.toLowerCase()}`} /><div class="cap"><h3>{l.name}</h3><p>{l.ask}</p></div></li>)}
     </ul>
+    <p class="quiet" style="margin-top:14px">3D simulations of the three lifts, not model output.</p>
     <div class="actions" style="margin-top:28px"><a class="btn" href={path('/work/exercise-feedback/')}>See how it works</a></div>
   </section>
 

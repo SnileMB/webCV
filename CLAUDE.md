@@ -25,7 +25,8 @@ Astro 7, TypeScript, no UI framework, no trackers, no external requests. Needs N
 | One project's page | `src/pages/work/<slug>.astro` |
 | Shared top and bottom of project pages | `src/layouts/Project.astro` |
 | Nav, footer, meta tags, motion switch | `src/layouts/Base.astro` |
-| CV text, two versions (security, ML and software) | `src/data/cvs.ts` |
+| CV text, two versions (ML and software is the default, then security) | `src/data/cvs.ts` |
+| CV PDFs, printed from the CV page on every deploy | `scripts/make-pdfs.sh` |
 | CV layout. Each version prints to one A4 page | `src/pages/cv.astro` |
 | Colours, type, spacing | `src/styles/global.css` |
 | Point-cloud drawing | `src/scripts/cloud.ts` |
@@ -73,6 +74,7 @@ The idea is that the site sees the world like a depth camera. Every project is a
 
 - Don't invent numbers, users, awards, roles or dates. Use the facts below or ask.
 - Team projects always say they were a team project (`meta` in `projects.ts`). Don't use "I" for team work.
+- The thesis is in progress. Say what it aims to do, never that it already measures or detects something, until there are results.
 - Thesis visuals are 3D simulations, not model output. Keep the captions that say so until real results replace them.
 - Demos with made-up data say so under the demo.
 
@@ -103,7 +105,7 @@ The idea is that the site sees the world like a depth camera. Every project is a
 
 **NASDAQ-NLP** (team of eight, April 2026, class: Natural Language Processing and Semantic Analysis): 620 calls, 19 firms, 2007 to 2025; train 2016-2018 (about 155), test 2019-2020 (about 187). Keep the two specifications apart: with controls, negative -8.92, positive +3.31, Wald p = 0.042, out-of-sample R² -0.086; word list only, p = 0.485, R² +0.057. Q&A -10.3 vs prepared +1.82, but p = 0.218 there. Best direction accuracy 59.6%, AUC 0.600. Streamlit dashboard with "Try It Yourself", CI and unit tests.
 
-**GPU Monte Carlo** (team, November to December 2025, class: High Performance Computing): P(at least k of N indices fall more than x in a day), R = μ + L·Z. Benchmark at 100 million trials, k = 5, x = 2%, nine indices: C 56,995 ms, OpenMP 70,670 ms, CUDA 2,773 ms. README: Python about 188,000 a second, CUDA 36 million, 192 times. CUDA vs single-core C is about 21 times. OpenMP is slower because all threads share one generator in a critical section. The repo has Python, C, OpenMP and CUDA backends. Also strong and weak scaling analysis and structured OpenMP logging.
+**GPU Monte Carlo** (team, November to December 2025, class: High Performance Computing): P(at least k of N indices fall more than x in a day), R = μ + L·Z. Benchmark at 100 million trials, k = 5, x = 2%, nine indices: C 56,995 ms, OpenMP 70,670 ms, CUDA 2,773 ms. README: Python about 188,000 a second, CUDA 36 million, 192 times. CUDA vs single-core C is about 21 times. OpenMP is slower because all threads share one generator in a critical section. The repo has Python, C, OpenMP and CUDA backends. Also strong and weak scaling analysis and structured OpenMP logging. gcc 12.3, CUDA 12.2, -O3, one run each. GPU and CPU models unknown.
 
 **Guild Economy Toolkit** (solo, built with Claude Code, 2026): crafting and refining planners for Albion Online (greedy allocation run twice, profit per focus and return on capital), and a loot checker: five-second witness merge, net deposits, in-browser Tesseract, 64-bit dHash with a distance cut-off of 10 and margin of 4 (starting values, not calibrated). About 300 tests.
 
@@ -120,6 +122,7 @@ The idea is that the site sees the world like a depth camera. Every project is a
 - Motion must stop with `prefers-reduced-motion` and the "Pause motion" button. Check `still()` from `src/scripts/cloud.ts` and listen for the `motionchange` event.
 - Everything works with a keyboard and at 390px wide, with no sideways scrolling.
 - Interactive pieces show their real numbers (vectors, angles, checksums), not just an animation.
+- The hero draws `pulldown-first.bin` (first frame only) until `pulldown.bin` arrives. Regenerate it if that cloud changes.
 - Keep new images as WebP with `width`, `height` and `alt`.
 
 ## Adding a project

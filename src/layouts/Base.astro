@@ -30,6 +30,7 @@ const person = { '@context': 'https://schema.org', '@type': 'Person', name: site
     <meta property="og:image" content={new URL(path('/img/share.jpg'), Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     {Astro.url.pathname.replace(/\/?$/, '/') === home && <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />}
+    <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

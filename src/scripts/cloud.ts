@@ -46,7 +46,7 @@ class PointCloud extends HTMLElement {
   private data?: Int16Array; private entry?: Entry;
   private buf = new Float32Array(0); private scr = new Float32Array(0); private dust = new Float32Array(0); private zbuf = new Float32Array(0);
   private buckets = COLORS.map(() => [] as number[]);
-  private turn = 0; private phase = Math.random() * 3; private form = 1; private dirty = true; private seen = false;
+  private turn = 0; private phase = Math.random() * 3; private form = 1; private dirty = true; private seen = false; private waiting = false;
   private io?: IntersectionObserver; private ro?: ResizeObserver;
 
   connectedCallback() {
@@ -68,8 +68,19 @@ class PointCloud extends HTMLElement {
     if (this.seen) return;
     this.seen = true;
     const name = this.getAttribute('src')!;
+    if (this.hasAttribute('hero')) {
+      // The moving file is big. Show its first frame from a small one, and start moving when the rest is here.
+      const [m, f] = await Promise.all([manifest(), file(`${name}-first`)]), e = m[name], b = f.subarray(0, e.body! * 3), h = f.subarray(e.body! * 3), d = new Int16Array(f.length * 2);
+      d.set(b, 0); d.set(b, b.length); d.set(h, b.length * 2); d.set(h, b.length * 2 + h.length);
+      this.waiting = true; this.phase = 0; this.start({ ...e, frames: 2, joints: [e.joints![0], e.joints![0]] }, d);
+      this.data = await file(name); this.entry = e; this.waiting = false; this.dirty = true;
+      return;
+    }
     const [m, d] = await Promise.all([manifest(), file(name)]);
-    this.entry = m[name]; this.data = d;
+    this.start(m[name], d);
+  }
+  private start(entry: Entry, data: Int16Array) {
+    this.entry = entry; this.data = data;
     const n = this.count();
     this.buf = new Float32Array(n * 3); this.scr = new Float32Array(n * 3);
     this.dust = Float32Array.from({ length: n * 3 }, () => (Math.random() - 0.5) * 3);
@@ -91,7 +102,7 @@ class PointCloud extends HTMLElement {
   step(dt: number) {
     if (!this.data || !this.entry) return;
     if (still()) { if (!this.dirty && this.form === 1) return; this.form = 1; }
-    else { this.phase += dt; this.form = Math.min(1, this.form + dt / 1.3); }
+    else { if (!this.waiting) this.phase += dt; this.form = Math.min(1, this.form + dt / 1.3); }
     this.dirty = false;
     this.draw();
   }
@@ -118,8 +129,8 @@ class PointCloud extends HTMLElement {
 
     const hero = this.hasAttribute('hero'), narrow = W < 760;
     const fr = FRAMING[name] ?? { c: [0, 0, 0] as Vec, z: 0.44 };
-    const zoom = hero && e.frames ? (narrow ? 0.35 : 0.58) : fr.z;
-    const C: Vec = hero && e.frames ? [0, -0.32, narrow ? 1.12 : 1.02] : fr.c;
+    const zoom = hero && e.frames ? (narrow ? 0.35 : 0.47) : fr.z;
+    const C: Vec = hero && e.frames ? [0, -0.32, narrow ? 1.12 : 1.06] : fr.c;
     const ox = W * (hero && !narrow ? 0.7 : 0.5), oy = H * (hero && narrow ? 0.295 : 0.5);
     const yaw = Number(this.getAttribute('yaw') ?? 0) + this.turn + (still() ? 0 : Math.sin(this.phase * 0.32) * 0.28);
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(e.frames ? 0.13 : 0.3), sp = Math.sin(e.frames ? 0.13 : 0.3), D = 6;

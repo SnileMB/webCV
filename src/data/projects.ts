@@ -21,7 +21,7 @@ const gh = 'https://github.com/';
 export const main: Project[] = [
   {
     slug: 'exercise-feedback', name: 'Exercise feedback from video', cloud: 'pulldown', yaw: -2.5,
-    summary: 'My bachelor thesis. Pose estimation measures every rep in a gym video, and multimodal models turn that into feedback linked to the exact frames.',
+    summary: 'My bachelor thesis, in progress. The goal: pose estimation measures every rep in a gym video, and multimodal models turn that into feedback linked to the exact frames.',
     meta: 'Bachelor thesis, November 2026 to now', stack: ['Pose estimation', 'Vision-language models', 'LLMs', 'Python'],
   },
   {
@@ -36,7 +36,7 @@ export const main: Project[] = [
     highlights: 'A six-stage CI pipeline that gates merges, Dockerised test environments, infrastructure as code, a Redis cache, and coverage up from 52% to 71%.',
     course: 'Software Development and DevOps',
     meta: 'Team of six, November to December 2025', stack: ['GitHub Actions', 'Docker', 'Terraform', 'Redis', 'FastAPI', 'LangGraph'],
-    links: [{ label: 'See the code', href: gh + 'javidsegura/ticket_resolution_platform' }],
+    links: [{ label: 'See the team’s code', href: gh + 'javidsegura/ticket_resolution_platform' }],
   },
   {
     slug: 'movie-recommender', name: 'Movie Recommender', cloud: 'arrival', yaw: -0.45,
@@ -44,15 +44,15 @@ export const main: Project[] = [
     highlights: 'Online learning with an adaptive step, a norm cap and genre exploration. Neo4j explanations, a chatbot, 314 tests and three CI workflows.',
     course: 'Chatbots and Recommendation Engines',
     meta: 'Team project, February to May 2026', stack: ['FastAPI', 'PostgreSQL', 'Redis', 'React', 'Neo4j'],
-    links: [{ label: 'See the code', href: gh + 'Tee-Time-Software-Solutions/arrival-movie-recommender' }],
+    links: [{ label: 'See the team’s code', href: gh + 'Tee-Time-Software-Solutions/arrival-movie-recommender' }],
   },
   {
     slug: 'nasdaq-nlp', name: 'NASDAQ-NLP', cloud: 'nasdaq', yaw: -0.4,
-    summary: 'Do markets react more to bad tone than to good? An event study on 620 earnings calls, with a Wald test for asymmetry and a paper.',
+    summary: 'Do markets react more to bad tone than to good? An event study on 620 earnings calls, with a paper. They do: negative tone weighs 2.7 times as much (p = 0.042), though it predicts little out of sample.',
     highlights: 'Loughran-McDonald, TF-IDF and Word2Vec features compared out of sample, plus a Streamlit dashboard that scores any text you paste.',
     course: 'Natural Language Processing and Semantic Analysis',
     meta: 'Research project, team of eight, April 2026', stack: ['Python', 'Word2Vec', 'scikit-learn', 'Streamlit'],
-    links: [{ label: 'Open the live dashboard', href: 'https://nasdaq-nlp.streamlit.app/' }, { label: 'See the code and paper', href: gh + 'Tee-Time-Software-Solutions/NASDAQ-NLP' }],
+    links: [{ label: 'Open the live dashboard', href: 'https://nasdaq-nlp.streamlit.app/' }, { label: 'See the team’s code and paper', href: gh + 'Tee-Time-Software-Solutions/NASDAQ-NLP' }],
   },
   {
     slug: 'gpu-monte-carlo', name: 'GPU Monte Carlo', cloud: 'gpu', yaw: -0.25,
@@ -60,7 +60,7 @@ export const main: Project[] = [
     highlights: 'Four backends: Python, C, OpenMP and CUDA. 36 million trials a second on the GPU, 192 times the Python version and 21 times single-core C.',
     course: 'High Performance Computing',
     meta: 'Team project, November to December 2025', stack: ['C', 'CUDA', 'OpenMP', 'GSL', 'Slurm'],
-    links: [{ label: 'See the code', href: gh + 'javidsegura/gpu-montecarlo-risk' }],
+    links: [{ label: 'See the team’s code', href: gh + 'javidsegura/gpu-montecarlo-risk' }],
   },
   {
     slug: 'guild-economy-toolkit', name: 'Guild Economy Toolkit', cloud: 'albion', yaw: -0.4,
@@ -72,7 +72,7 @@ export const main: Project[] = [
     summary: 'A libpcap sniffer in C that decodes Ethernet, IPv4, TCP and UDP down to the payload, with a live traffic dashboard.',
     highlights: 'Promiscuous capture with a BPF filter, headers decoded by hand, and a Streamlit dashboard that labels traffic and ranks top talkers.',
     meta: 'Team of three, 2024', stack: ['C', 'libpcap', 'Python', 'Scapy', 'Streamlit'],
-    links: [{ label: 'See the code', href: gh + 'javidsegura/PacketSniffer' }],
+    links: [{ label: 'See the team’s code', href: gh + 'javidsegura/PacketSniffer' }],
   },
 ];
 

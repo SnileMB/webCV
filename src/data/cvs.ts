@@ -1,6 +1,6 @@
 /** The two CVs on /cv. Never add a phone number, home address or personal email here: this repo and the site are public. */
 export interface Entry { name: string; note?: string; href?: string; place?: string; role?: string; date: string; line?: string; points?: string[] }
-export interface CV { id: string; tab: string; summary: string; experience: Entry[]; projects: Entry[]; tools: string }
+export interface CV { id: string; tab: string; /** File name of the PDF, made by scripts/make-pdfs.sh */ pdf: string; summary: string; experience: Entry[]; projects: Entry[]; tools: string }
 
 const gh = 'https://github.com/';
 
@@ -22,9 +22,29 @@ const tickets: Entry = { name: 'AI Ticket Resolution Platform', href: gh + 'javi
   'Shaped product scope and owned testing and delivery: built a 6-stage CI/CD pipeline (lint and security scan through Playwright E2E) that gates merges, raised coverage from 52% to 71% across 508+ tests, and added Redis article caching validated against live MySQL, Redis and ChromaDB.',
 ] };
 
+const thesis: Entry = { name: 'Automated Exercise Technique Assessment', note: 'Bachelor thesis', href: '/work/exercise-feedback/', date: 'November 2026 to now', points: [
+  'Researching how pose estimation, vision-language models and LLMs can assess lat pulldowns, bench presses and pull-ups from video, with feedback linked to the frames behind it.',
+  'Designed the modular architecture, built a custom annotation platform for repetition-level labels, and started collecting footage.',
+] };
+
+/** The first one is the default on /cv. */
 export const cvs: CV[] = [
   {
-    id: 'security', tab: 'Security',
+    id: 'ml', tab: 'ML and software', pdf: 'Alejandro-Helmrich-CV-ML.pdf',
+    summary: 'Analytical, detail-oriented Computer Science and AI student who likes turning machine learning into reliable, user-facing products. Experienced in full-stack development (Python, FastAPI, React), NLP and recommendation systems, and used to working in teams. Seeking jobs and internships in machine learning, data science, AI engineering or software engineering. Available from January 2027.',
+    experience: [{ ...bizpulse, points: [
+      'Built a full-stack finance interview-prep platform in Next.js, Supabase and Stripe, with parameterised case studies, an XP ranking system, leaderboards and subscription checkout.',
+      'Engineered a hybrid NLP grader combining rubric matching with multilingual sentence embeddings (ONNX, MPNet), reaching 89% precision on a 40-case paraphrase benchmark.',
+      'Evaluated fine-tuned against zero-shot bi-encoders and recalibrated decision thresholds, improving recall across 93 open-question rubrics through error analysis.',
+    ] }],
+    projects: [thesis, grader, tickets, { name: 'Movie Recommender', href: gh + 'Tee-Time-Software-Solutions/arrival-movie-recommender', date: 'February to May 2026', points: [
+      'Co-developed a full-stack movie recommendation app with a swipe interface (FastAPI, PostgreSQL, Redis, React 19), serving personalised feeds from ALS matrix-factorisation embeddings trained on MovieLens.',
+      'Built the online learning layer that updates each user’s taste vector in real time from swipes, with an adaptive learning rate, a norm cap and a Redis-backed genre-exploration bonus. Also owned testing and CI: 314 unit and integration tests (real Postgres and Redis) and 3 GitHub Actions workflows.',
+    ] }],
+    tools: 'Python, TypeScript, SQL, FastAPI, React, PostgreSQL, MySQL, Redis, ChromaDB, scikit-learn, ONNX, LangGraph, RAG, Docker, Terraform, Azure, GitHub Actions, pytest, Playwright.',
+  },
+  {
+    id: 'security', tab: 'Security', pdf: 'Alejandro-Helmrich-CV-Security.pdf',
     summary: 'Computer Science and AI student with hands-on experience in application security, secure CI/CD and network programming. Addressed authorisation, race-condition and secret-exposure risks in a production platform, and co-developed a packet capture tool in C. Seeking a security engineering role. Available part-time from January 2027 and full-time from mid-July 2027.',
     experience: [{ ...bizpulse, points: [
       'Architected and delivered a production platform in Next.js, TypeScript, Supabase (PostgreSQL) and Stripe, from schema design to deployment, across 519 commits.',
@@ -38,19 +58,5 @@ export const cvs: CV[] = [
       'Built traffic analysis in Python and Streamlit that classifies packets across 30+ service ports, charts top talkers per IP, and flags source IPs exceeding packet-volume thresholds.',
     ] }],
     tools: 'Python, TypeScript, C, SQL, Next.js, React, FastAPI, PostgreSQL (RLS), Redis, Docker, Terraform, Azure, GitHub Actions, Bandit (SAST), libpcap, secrets management, GDPR.',
-  },
-  {
-    id: 'ml', tab: 'ML and software',
-    summary: 'Analytical, detail-oriented Computer Science and AI student who likes turning machine learning into reliable, user-facing products. Experienced in full-stack development (Python, FastAPI, React), NLP and recommendation systems, and used to working in teams. Seeking jobs and internships in machine learning, data science, AI engineering or software engineering. Available from January 2027.',
-    experience: [{ ...bizpulse, points: [
-      'Built a full-stack finance interview-prep platform in Next.js, Supabase and Stripe, with parameterised case studies, an XP ranking system, leaderboards and subscription checkout.',
-      'Engineered a hybrid NLP grader combining rubric matching with multilingual sentence embeddings (ONNX, MPNet), reaching 89% precision on a 40-case paraphrase benchmark.',
-      'Evaluated fine-tuned against zero-shot bi-encoders and recalibrated decision thresholds, improving recall across 93 open-question rubrics through error analysis.',
-    ] }],
-    projects: [grader, tickets, { name: 'Movie Recommender', href: gh + 'Tee-Time-Software-Solutions/arrival-movie-recommender', date: 'February to May 2026', points: [
-      'Co-developed a full-stack movie recommendation app with a swipe interface (FastAPI, PostgreSQL, Redis, React 19), serving personalised feeds from ALS matrix-factorisation embeddings trained on MovieLens.',
-      'Built the online learning layer that updates each user’s taste vector in real time from swipes, with an adaptive learning rate, a norm cap and a Redis-backed genre-exploration bonus. Also owned testing and CI: 314 unit and integration tests (real Postgres and Redis) and 3 GitHub Actions workflows.',
-    ] }],
-    tools: 'Python, TypeScript, SQL, FastAPI, React, PostgreSQL, MySQL, Redis, ChromaDB, scikit-learn, ONNX, LangGraph, RAG, Docker, Terraform, Azure, GitHub Actions, pytest, Playwright.',
   },
 ];
