@@ -1,39 +1,45 @@
 ---
 import '../styles/global.css';
 import { site } from '../data/site';
+import { path } from '../data/path';
 interface Props { title?: string; description?: string }
 const { title, description = site.description } = Astro.props;
 const full = title ? `${title} | ${site.name}` : site.title;
 const url = new URL(Astro.url.pathname, Astro.site);
-const person = { '@context': 'https://schema.org', '@type': 'Person', name: site.name, url: Astro.site?.href, sameAs: [site.github, site.linkedin, site.medium], alumniOf: 'IE University', knowsAbout: ['Computer vision', 'Machine learning', 'Full-stack development', 'Security'] };
+const home = path('/');
+// GitHub Pages ignores public/_headers, so the policy is also in the page. Keep the two in step.
+const csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'";
+const person = { '@context': 'https://schema.org', '@type': 'Person', name: site.name, url: new URL(home, Astro.site).href, sameAs: [site.github, site.linkedin, site.medium], alumniOf: 'IE University', knowsAbout: ['Computer vision', 'Machine learning', 'Full-stack development', 'Security'] };
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{full}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={path('/favicon.svg')} type="image/svg+xml" />
     <meta name="theme-color" content="#170826" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
-    <meta property="og:image" content={new URL('/img/share.jpg', Astro.site)} />
+    <meta property="og:image" content={new URL(path('/img/share.jpg'), Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
-    {Astro.url.pathname === '/' && <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />}
+    {Astro.url.pathname.replace(/\/?$/, '/') === home && <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-head wrap">
-      <a class="name" href="/">{site.name}</a>
+      <a class="name" href={home}>{site.name}</a>
       <nav aria-label="Main">
-        <a href="/work/exercise-feedback">Thesis</a>
-        <a href="/work/bizpulse">BizPulse</a>
-        <a href="/#projects">Projects</a>
-        <a href="/cv">CV</a>
+        <a href={path('/work/exercise-feedback/')}>Thesis</a>
+        <a href={path('/work/bizpulse/')}>BizPulse</a>
+        <a href={path('/#projects')}>Projects</a>
+        <a href={path('/cv/')}>CV</a>
         <button type="button" data-motion-toggle hidden>Pause motion</button>
       </nav>
     </header>
@@ -51,7 +57,7 @@ const person = { '@context': 'https://schema.org', '@type': 'Person', name: site
           <p>Open to full-time jobs and internships in software, machine learning, computer vision, security and cloud. In Spain or abroad.</p>
           <p>IE University, Madrid<br />Computer Science and AI, graduating July 2027<br />Exchange at Simon Fraser University, 2026</p>
         </div>
-        <p>No cookies, no trackers. Found a security problem? <a href="/.well-known/security.txt">Here’s how to tell me</a>.</p>
+        <p>No cookies, no trackers. Found a security problem? <a href={path('/.well-known/security.txt')}>Here’s how to tell me</a>.</p>
       </div>
     </footer>
     <script>

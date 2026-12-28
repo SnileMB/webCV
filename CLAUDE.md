@@ -28,7 +28,8 @@ Astro 7, TypeScript, no UI framework, no trackers, no external requests. Needs N
 | CV (also prints to one A4 page) | `src/pages/cv.astro` |
 | Colours, type, spacing | `src/styles/global.css` |
 | Point-cloud drawing | `src/scripts/cloud.ts` |
-| Security headers | `public/_headers` |
+| Security policy | `src/layouts/Base.astro` (used by GitHub Pages) and `public/_headers` (other hosts). Change both |
+| Deploy | `.github/workflows/deploy.yml` |
 
 Interactive pieces in `src/components/`:
 
@@ -109,7 +110,9 @@ The idea is that the site sees the world like a depth camera. Every project is a
 ## Technical rules
 
 - The security policy allows only files from this site. Fonts, scripts and images must be local. No inline scripts and no `eval`: Astro bundles `<script>` tags in components into files, so write those.
-- `astro dev` doesn't send `public/_headers`. After adding scripts or assets, test the built site on a host preview too.
+- Hosted on GitHub Pages at https://snilemb.github.io/webCV/. Every push to `main` deploys.
+- The site lives under a base path there. Wrap every internal link, image and fetch in `path()` from `src/data/path.ts`, or it will 404 online while working locally. Test with `SITE_BASE=/webCV npm run build`.
+- The security policy is only added to production builds, so check new scripts and assets with `npm run build && npm run preview`.
 - Motion must stop with `prefers-reduced-motion` and the "Pause motion" button. Check `still()` from `src/scripts/cloud.ts` and listen for the `motionchange` event.
 - Everything works with a keyboard and at 390px wide, with no sideways scrolling.
 - Interactive pieces show their real numbers (vectors, angles, checksums), not just an animation.
@@ -124,7 +127,7 @@ The idea is that the site sees the world like a depth camera. Every project is a
 
 ## Still to do
 
-- [ ] Pick a domain, set `site` in `astro.config.mjs` (now a placeholder), deploy to Cloudflare Pages or Netlify (both read `_headers`)
+- [ ] Optional: a custom domain, added in the repo's Pages settings. The workflow picks it up by itself
 - [ ] Add an email alias in `site.ts`
 - [ ] Alejandro to check BizPulse is fine with the screenshots
 - [ ] Replace thesis simulations with real clips and results when they exist

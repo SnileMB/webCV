@@ -2,6 +2,8 @@
 
 The portfolio of Alejandro Helmrich. Every project is drawn as a cloud of points, the way a depth camera would see it.
 
+Live at https://snilemb.github.io/webCV/. Every push to `main` deploys it.
+
 ```bash
 npm install
 npm run dev

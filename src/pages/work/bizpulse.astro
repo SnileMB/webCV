@@ -1,4 +1,5 @@
 ---
+import { path } from '../../data/path';
 import Project from '../../layouts/Project.astro';
 import Cloud from '../../components/Cloud.astro';
 import GraderDemo from '../../components/GraderDemo.astro';
@@ -30,7 +31,7 @@ pass 2 throws -> matched = A, semantic_status records it`;
       <h2>There was no website, no product and no code</h2>
       <div class="stack"><p class="lead">BizPulse prepares students for investment banking, private equity and consulting interviews. When I started, it lived on LinkedIn, YouTube, podcasts and events.</p><p>I took it from an empty repo to a live product on Next.js and Vercel: Supabase for Postgres and auth, Stripe for paid plans, and an embedding model running inside the app for grading. I worked on both product and engineering, and testing with CEU students shaped each version.</p></div>
     </div>
-    <figure class="shot" style="margin-top:52px"><img src="/img/bizpulse-learn.webp" width="1456" height="716" alt="The BizPulse learning page in Spanish: six topics with scores, a skill radar, and the rank ladder from Intern to Partner" /></figure>
+    <figure class="shot" style="margin-top:52px"><img src={path('/img/bizpulse-learn.webp')} width="1456" height="716" alt="The BizPulse learning page in Spanish: six topics with scores, a skill radar, and the rank ladder from Intern to Partner" /></figure>
   </section>
 
   <section class="wrap" style="padding-bottom:var(--gap-y)">
@@ -40,7 +41,7 @@ pass 2 throws -> matched = A, semantic_status records it`;
 
   <section class="light"><div class="wrap section">
     <div class="head"><h2>The cases were the hard part</h2><p class="lead">A case interview is a conversation with state. I built a format that keeps that shape: structure the problem, run the numbers, generate ideas, then recommend.</p></div>
-    <figure class="shot"><img src="/img/bizpulse-cases.webp" width="1456" height="770" loading="lazy" alt="The BizPulse case library in Spanish, with nine types of case" /></figure>
+    <figure class="shot"><img src={path('/img/bizpulse-cases.webp')} width="1456" height="770" loading="lazy" alt="The BizPulse case library in Spanish, with nine types of case" /></figure>
     <div class="cols" style="margin-top:36px"><p><strong>60 cases in nine types,</strong> from valuation and LBOs to pricing and operations.</p><p><strong>Inputs change on every run,</strong> so the expected answers have to be computed from them. Memorising one doesn’t help.</p><p><strong>Scored per skill,</strong> so structure and arithmetic show up as separate weaknesses.</p></div>
   </div></section>
 

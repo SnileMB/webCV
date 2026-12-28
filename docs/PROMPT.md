@@ -18,11 +18,11 @@ Go through the site with me, starting with BizPulse:
 Don't invent facts. Run npm run build and check both sizes before you call it done.
 ```
 
-## Put it online
+## Use your own domain
 
 ```
-Get this site ready to deploy to Cloudflare Pages with my domain <domain>.
-Set the site URL, check the security headers on the preview, and list what I have to click myself.
+Move this site from github.io to <domain>. Read the deploy workflow first, tell me which DNS
+records and GitHub settings I have to change myself, then check every link once it's live.
 ```
 
 ## Add a project

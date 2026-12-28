@@ -1,4 +1,5 @@
 ---
+import { path } from '../data/path';
 import Base from './Base.astro';
 import Cloud from '../components/Cloud.astro';
 import { main, bySlug } from '../data/projects';
@@ -27,7 +28,7 @@ const next = main[(main.findIndex((x) => x.slug === slug) + 1) % main.length];
   </section>
   <slot />
   <nav class="wrap section" aria-label="Next project">
-    <a class="next panel" href={`/work/${next.slug}`}>
+    <a class="next panel" href={path(`/work/${next.slug}/`)}>
       <span class="stack" style="gap:8px"><span class="quiet">Next project</span><span class="display title">{next.name}</span><span>{next.summary}</span></span>
       <Cloud src={next.cloud} yaw={next.yaw} label={next.name} class="thumb" />
     </a>

@@ -22,6 +22,7 @@ const views = ['RGB', 'Depth', 'Normals', 'Segmentation'];
 </style>
 <script>
   import { still } from '../scripts/cloud';
+  import { path } from '../data/path';
   type P = [number, number];
   const REST = [0, 0.492, 0.578, 0.69, 1];
   const OPEN = [[0, 0.835, 0.89, 0.945, 1], [0, 0.4, 0.89, 0.945, 1], [0, 0.345, 0.4, 0.945, 1], [0, 0.29, 0.345, 0.4, 1]];
@@ -33,7 +34,7 @@ const views = ['RGB', 'Depth', 'Normals', 'Segmentation'];
     const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')];
     const img: Record<string, HTMLImageElement> = {};
     let view = -1, t = TOP, phase = 0.5, edges = [...REST], dirty = true, playing = true, raf = 0, last = 0;
-    const load = (k: string, src: string) => { const m = new Image(); m.onload = () => { img[k] = m; dirty = true; }; m.src = src; };
+    const load = (k: string, src: string) => { const m = new Image(); m.onload = () => { img[k] = m; dirty = true; }; m.src = path(src); };
     const setView = (v: number) => { view = v; buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === v))); dirty = true; };
     buttons.forEach((b, i) => b.addEventListener('click', () => setView(view === i ? -1 : i)));
     range.addEventListener('input', () => { playing = false; t = Number(range.value); dirty = true; });

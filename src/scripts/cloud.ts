@@ -3,6 +3,8 @@
  * Files live in public/clouds as little-endian Int16 x,y,z (value / 10000).
  * Moving clouds hold body frames first, then the first and last frame of the equipment.
  */
+import { path } from '../data/path';
+
 type Vec = [number, number, number];
 interface Entry { points?: number; body?: number; gear?: number; frames?: number; joints?: Record<string, Vec>[] }
 
@@ -19,10 +21,10 @@ const FRAMING: Record<string, { c: Vec; z: number }> = {
   pulldown: { c: [0, -0.3, 1.12], z: 0.36 }, bench: { c: [0, 0.1, 0.62], z: 0.5 }, pullup: { c: [0, 0, 1.28], z: 0.35 },
 };
 
-const manifest = () => (cache.manifest ??= fetch('/clouds/manifest.json').then((r) => r.json()));
+const manifest = () => (cache.manifest ??= fetch(path('/clouds/manifest.json')).then((r) => r.json()));
 const cache: { manifest?: Promise<Record<string, Entry>>; files: Map<string, Promise<Int16Array>> } = { files: new Map() };
 const file = (name: string) => {
-  if (!cache.files.has(name)) cache.files.set(name, fetch(`/clouds/${name}.bin`).then((r) => r.arrayBuffer()).then((b) => new Int16Array(b)));
+  if (!cache.files.has(name)) cache.files.set(name, fetch(path(`/clouds/${name}.bin`)).then((r) => r.arrayBuffer()).then((b) => new Int16Array(b)));
   return cache.files.get(name)!;
 };
 

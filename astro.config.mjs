@@ -1,8 +1,9 @@
 import { defineConfig } from 'astro/config';
 
-// Change `site` once the real domain is known: it feeds canonical and share links.
+// The deploy workflow sets both from GitHub Pages, so a custom domain or a renamed repo needs no change here.
 export default defineConfig({
-  site: 'https://example.com',
+  site: process.env.SITE_ORIGIN || 'https://snilemb.github.io',
+  base: process.env.SITE_BASE || '/',
   build: { inlineStylesheets: 'never' },
   vite: { build: { assetsInlineLimit: 0 } }, // keeps every script a file, so the CSP needs no 'unsafe-inline'
 });

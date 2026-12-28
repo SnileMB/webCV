@@ -29,6 +29,7 @@ const reps = [
 </style>
 <script>
   import { still } from '../scripts/cloud';
+  import { path } from '../data/path';
   type P = [number, number];
   const BONES = [['neck', 'shoulderL', 'elbowL', 'wristL'], ['neck', 'shoulderR', 'elbowR', 'wristR'], ['head', 'neck', 'pelvis'], ['pelvis', 'hipL', 'kneeL', 'ankleL'], ['pelvis', 'hipR', 'kneeR', 'ankleR']];
   document.querySelectorAll<HTMLElement>('.report').forEach((root) => {
@@ -73,7 +74,7 @@ const reps = [
     let started = false;
     new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) { cancelAnimationFrame(raf); raf = 0; return; }
-      if (!started) { started = true; const m = new Image(); m.onload = () => { film = m; dirty = true; }; m.src = '/seq/set.webp'; }
+      if (!started) { started = true; const m = new Image(); m.onload = () => { film = m; dirty = true; }; m.src = path('/seq/set.webp'); }
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
     }, { rootMargin: '200px' }).observe(root);
   });
