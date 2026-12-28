@@ -14,7 +14,7 @@ const jobs = main.filter((p) => p.slug !== 'bizpulse');
       <li>Fine-tuned it with contrastive learning on 3,480 pairs, traced the lack of gain to verbatim positives and false negatives, and rebuilt the benchmark: from an inflated 92.5% to an honest 80% accuracy (88.9% precision).</li>
       <li>Traced weeks of silent fallback to a native binary missing from the serverless bundle, and quantised the model from 1.1 GB FP32 to 279 MB int8.</li></ul></div></section>
     <section><h2>Education</h2><div class="item"><h3>Computer Science and Artificial Intelligence, IE University</h3><p class="quiet">Madrid, graduating July 2027</p><p>Exchange at Simon Fraser University, Vancouver, 2026.</p></div></section>
-    <section><h2>Projects</h2>{jobs.map((p) => <div class="item"><h3><a href={`/work/${p.slug}`}>{p.name}</a></h3><p class="quiet">{p.meta}{p.course && `, for ${p.course}`}. {p.stack.join(', ')}</p><p>{p.mine ?? p.summary}</p></div>)}<p>Also: {small.map((s) => s.name).join(', ')}.</p></section>
+    <section><h2>Projects</h2>{jobs.map((p) => <div class="item"><h3><a href={`/work/${p.slug}`}>{p.name}</a></h3><p class="quiet">{p.meta}{p.course && `, for ${p.course}`}. {p.stack.join(', ')}</p><p>{p.highlights ?? p.summary}</p></div>)}<p>Also: {small.map((s) => s.name).join(', ')}.</p></section>
     <section><h2>Looking for</h2><p>Full-time jobs and internships in software engineering, AI, computer vision, security and cloud. In Spain or abroad.</p></section>
   </article>
 </Base>
@@ -25,7 +25,7 @@ const jobs = main.filter((p) => p.slug !== 'bizpulse');
   .cv { max-width: 980px; } .cv section { margin-top: 48px; } .cv h2 { font-size: 30px; border-bottom: 2px solid var(--line); padding-bottom: 12px; margin-bottom: 20px; } .cv h3 { font: 700 22px/1.3 var(--text); letter-spacing: 0; }
   .item { margin-bottom: 24px; display: grid; gap: 4px; } ul { padding-left: 1.1em; display: grid; gap: 6px; margin-top: 6px; } .links { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; margin-top: 8px; }
   @media print {
-    .cv { padding: 0; max-width: none; font-size: 9.3pt; line-height: 1.33; } .cv header { gap: 5pt !important; } .cv section { margin-top: 7pt; }
+    .cv { padding: 0; max-width: none; font-size: 9pt; line-height: 1.3; } .cv header { gap: 5pt !important; } .cv section { margin-top: 7pt; }
     .cv h1 { font-size: 22pt; } .cv h2 { font-size: 12pt; margin-bottom: 4pt; padding-bottom: 2pt; border-bottom: 1px solid #999; } .cv h3 { font-size: 10pt; }
     .item { margin-bottom: 5pt; gap: 1pt; break-inside: avoid; } ul { gap: 1pt; margin-top: 2pt; } .quiet { color: #444; font-size: 9pt; } .btn { display: none; } .lead { font-size: 10pt; line-height: 1.35; }
   }

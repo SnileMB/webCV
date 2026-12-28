@@ -12,7 +12,7 @@ const pseudo = [['0', 'Source address', '4'], ['4', 'Destination address', '4'],
 ---
 <Project slug="packet-sniffer" headline="Listening to the wire" alt="Blocks of data streaming through a steel ring">
   <section class="wrap section">
-    <div class="head"><h2>40 bytes to say hello</h2><p>My part was the sender. A TCP connection opens with a SYN: a 20-byte IPv4 header, a 20-byte TCP header and no payload. With a raw socket you fill in each field yourself, in network byte order.</p></div>
+    <div class="head"><h2>40 bytes to say hello</h2><p>The project has two halves: one sends packets, the other listens. A TCP connection opens with a SYN: a 20-byte IPv4 header, a 20-byte TCP header and no payload. With a raw socket you fill in each field yourself, in network byte order.</p></div>
     <PacketBuilder /><p class="quiet" style="margin-top:14px">This rebuilds the packet in your browser and computes real checksums. It can’t send it, because web pages don’t get raw sockets.</p>
   </section>
   <section class="light"><div class="wrap section"><div class="split top"><div class="stack"><h2>The checksum trap</h2><p class="lead">Both headers use the same sum: add 16-bit words, fold the carries back in, and invert.</p><p>The IP checksum covers only its own header. The TCP one also covers a 12-byte pseudo-header that is never transmitted, built from fields of the IP layer. It ties the segment to its addresses, so one delivered to the wrong host fails the check.</p><p>Get it wrong and nothing tells you. The receiver’s kernel drops the segment, and your SYN simply never gets a reply.</p></div><Code label="The internet checksum, RFC 1071 style" code={sum} /></div></div></section>

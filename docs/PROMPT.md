@@ -12,7 +12,8 @@ Go through the site with me, starting with BizPulse:
    (product decisions, payments, the case engine, user feedback, things that went wrong).
 2. Use my answers to add depth to src/pages/work/bizpulse.astro. Keep the look and the writing
    rules. Every new section needs something to look at or play with, not only text.
-3. Do the same for my part in each team project, and correct anything I say is wrong.
+3. Do the same for each team project, and correct anything I say is wrong. Present the project
+   as a whole; don't add who did what.
 
 Don't invent facts. Run npm run build and check both sizes before you call it done.
 ```
@@ -28,7 +29,7 @@ Set the site URL, check the security headers on the preview, and list what I hav
 
 ```
 Add a new project page for <repo or description>. Follow "Adding a project" in CLAUDE.md.
-Read the code first, tell me which parts look like mine, and wait for my OK before writing.
+Read the code first, tell me what you'd highlight, and wait for my OK before writing.
 Suggest three ideas for its interactive piece and let me pick.
 ```
 

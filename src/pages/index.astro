@@ -64,7 +64,7 @@ const alts: Record<string, string> = {
           <div class="stack body" style="gap:14px">
             <h3 class="rt"><a href={`/work/${p.slug}`}>{p.name}</a></h3>
             <p>{p.summary}</p>
-            {p.mine && <p><strong>My part.</strong> {p.mine}</p>}
+            {p.highlights && <p>{p.highlights}</p>}
             <p class="quiet">{p.meta}{p.course && <><br />Class: {p.course}</>}</p>
           </div>
         </article>

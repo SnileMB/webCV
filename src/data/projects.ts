@@ -3,8 +3,8 @@ export interface Project {
   name: string;
   /** One or two plain sentences for cards. */
   summary: string;
-  /** What Alejandro did himself. Required for team work. */
-  mine?: string;
+  /** The strongest technical facts, about the project as a whole. No personal credit. */
+  highlights?: string;
   meta: string;
   /** The university class it was made for, if any. */
   course?: string;
@@ -33,7 +33,7 @@ export const main: Project[] = [
   {
     slug: 'ticket-resolution', name: 'AI Ticket Resolution', cloud: 'tickets', yaw: -0.4,
     summary: 'A DevOps project around an LLM product that clusters support tickets and drafts help articles. Tested, containerised and deployed through a pipeline.',
-    mine: 'I owned testing and delivery: a six-stage CI pipeline that gates merges, Dockerised test environments, a Redis cache, and coverage up from 52% to 71%.',
+    highlights: 'A six-stage CI pipeline that gates merges, Dockerised test environments, infrastructure as code, a Redis cache, and coverage up from 52% to 71%.',
     course: 'Software Development and DevOps',
     meta: 'Team of six, November to December 2025', stack: ['GitHub Actions', 'Docker', 'Terraform', 'Redis', 'FastAPI', 'LangGraph'],
     links: [{ label: 'See the code', href: gh + 'javidsegura/ticket_resolution_platform' }],
@@ -41,7 +41,7 @@ export const main: Project[] = [
   {
     slug: 'movie-recommender', name: 'Movie Recommender', cloud: 'arrival', yaw: -0.45,
     summary: 'A swipe-based film recommender. Implicit-feedback ALS, with each user’s vector updated online after every swipe.',
-    mine: 'I built the online learning layer (adaptive step, norm cap, genre exploration) and owned testing: 314 tests and three CI workflows.',
+    highlights: 'Online learning with an adaptive step, a norm cap and genre exploration. Neo4j explanations, a chatbot, 314 tests and three CI workflows.',
     course: 'Chatbots and Recommendation Engines',
     meta: 'Team project, February to May 2026', stack: ['FastAPI', 'PostgreSQL', 'Redis', 'React', 'Neo4j'],
     links: [{ label: 'See the code', href: gh + 'Tee-Time-Software-Solutions/arrival-movie-recommender' }],
@@ -49,7 +49,7 @@ export const main: Project[] = [
   {
     slug: 'nasdaq-nlp', name: 'NASDAQ-NLP', cloud: 'nasdaq', yaw: -0.4,
     summary: 'Do markets react more to bad tone than to good? An event study on 620 earnings calls, with a Wald test for asymmetry and a paper.',
-    mine: 'I built the Streamlit dashboard, with live scoring of any text you paste, plus the unit tests and CI.',
+    highlights: 'Loughran-McDonald, TF-IDF and Word2Vec features compared out of sample, plus a Streamlit dashboard that scores any text you paste.',
     course: 'Natural Language Processing and Semantic Analysis',
     meta: 'Research project, team of eight, April 2026', stack: ['Python', 'Word2Vec', 'scikit-learn', 'Streamlit'],
     links: [{ label: 'Open the live dashboard', href: 'https://nasdaq-nlp.streamlit.app/' }, { label: 'See the code and paper', href: gh + 'Tee-Time-Software-Solutions/NASDAQ-NLP' }],
@@ -57,7 +57,7 @@ export const main: Project[] = [
   {
     slug: 'gpu-monte-carlo', name: 'GPU Monte Carlo', cloud: 'gpu', yaw: -0.25,
     summary: 'How likely is a joint crash across Europe’s stock indices? A correlated Monte Carlo with 100 million trials, from Python to CUDA.',
-    mine: 'I wrote the strong and weak scaling analysis, and structured logging for the OpenMP backend.',
+    highlights: 'Four backends: Python, C, OpenMP and CUDA. 36 million trials a second on the GPU, 192 times the Python version and 21 times single-core C.',
     course: 'High Performance Computing',
     meta: 'Team project, November to December 2025', stack: ['C', 'CUDA', 'OpenMP', 'GSL', 'Slurm'],
     links: [{ label: 'See the code', href: gh + 'javidsegura/gpu-montecarlo-risk' }],
@@ -70,7 +70,7 @@ export const main: Project[] = [
   {
     slug: 'packet-sniffer', name: 'Packet Sniffer', cloud: 'sniffer', yaw: -0.55,
     summary: 'A libpcap sniffer in C that decodes Ethernet, IPv4, TCP and UDP down to the payload, with a raw-socket packet sender.',
-    mine: 'I wrote the sender. It crafts IPv4 and TCP SYN headers field by field, and computes both checksums.',
+    highlights: 'Promiscuous capture with a BPF filter, headers decoded by hand, and a Streamlit dashboard that labels traffic and ranks top talkers.',
     meta: 'Team of three, 2024', stack: ['C', 'libpcap', 'Raw sockets', 'Python', 'Streamlit'],
     links: [{ label: 'See the code', href: gh + 'javidsegura/PacketSniffer' }],
   },

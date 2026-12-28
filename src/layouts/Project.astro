@@ -21,7 +21,7 @@ const next = main[(main.findIndex((x) => x.slug === slug) + 1) % main.length];
     <dl class="cols">
       <div><dt>What it was</dt><dd>{p.meta}</dd></div>
       {p.course && <div><dt>Class</dt><dd>{p.course}, at IE University</dd></div>}
-      {p.mine && <div><dt>My part</dt><dd>{p.mine}</dd></div>}
+      {p.highlights && <div><dt>Highlights</dt><dd>{p.highlights}</dd></div>}
       <div><dt>Built with</dt><dd>{p.stack.join(', ')}</dd></div>
     </dl>
   </section>
