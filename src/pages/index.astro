@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import Cloud from '../components/Cloud.astro';
+import { main, small } from '../data/projects';
+const rest = main.filter((p) => !['exercise-feedback', 'bizpulse'].includes(p.slug));
+const lifts = [
+  { src: 'pulldown', yaw: -2.5, name: 'Lat pulldown', ask: 'Did the bar reach your chest?' },
+  { src: 'bench', yaw: -1, name: 'Bench press', ask: 'Did both arms move together?' },
+  { src: 'pullup', yaw: 0.45, name: 'Pull-up', ask: 'Did your chin clear the bar?' },
+];
+const alts: Record<string, string> = {
+  'movie-recommender': 'A fan of five movie cards made of points', 'nasdaq-nlp': 'A voice waveform made of points',
+  'gpu-monte-carlo': 'Dozens of simulated paths spreading from one point', 'guild-economy-toolkit': 'A treasure chest full of coins',
+  'ticket-resolution': 'Loose tickets falling into three sorted piles', 'packet-sniffer': 'Packets streaming through a ring',
+};
+---
+<Base>
+  <section class="hero">
+    <Cloud src="pulldown" yaw={0.55} hero label="A person doing a lat pulldown, drawn as thousands of points with the tracked joints on top" class="scene" />
+    <div class="wrap words">
+      <h1>Alejandro<br />Helmrich</h1>
+      <p class="lead">I teach computers to see how people train. Computer science and AI student in Madrid, open to jobs and internships.</p>
+      <div class="actions"><a class="btn" href="/cv">Read my CV</a><a class="btn plain" href="#projects">See the projects</a></div>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="thesis">
+    <div class="head">
+      <h2 id="thesis">Three lifts,<br />every rep measured</h2>
+      <p>My bachelor thesis watches gym footage, works out the exercise, measures each rep, and backs up its feedback with the exact moment in your video.</p>
+    </div>
+    <ul role="list" class="cols" style="--col:300px;--g:16px">
+      {lifts.map((l) => <li class="panel"><Cloud src={l.src} yaw={l.yaw} ratio="1 / 1.05" label={`A person doing a ${l.name.toLowerCase()}`} /><div class="cap"><h3>{l.name}</h3><p>{l.ask}</p></div></li>)}
+    </ul>
+    <div class="actions" style="margin-top:28px"><a class="btn" href="/work/exercise-feedback">See how it works</a></div>
+  </section>
+
+  <section class="light" aria-labelledby="biz">
+    <div class="wrap section stack" style="gap:clamp(44px,5vw,72px)">
+      <div class="head" style="margin:0">
+        <h2 id="biz" class="giant">BizPulse</h2>
+        <p class="lead">When I joined, the company had a community and no product. Ten months later it had a live platform that trains people for finance interviews. I built it.</p>
+      </div>
+      <figure class="shot"><img src="/img/bizpulse-cases.webp" width="1456" height="770" alt="The BizPulse case library in Spanish, with nine types of case from valuation to operations" /></figure>
+      <div class="cols" style="--col:300px">
+        <div class="stack" style="gap:8px"><h3>60 full cases</h3><p>Nine types, from LBOs to market sizing. Each one runs in phases, with numbers that change every time.</p></div>
+        <div class="stack" style="gap:8px"><h3>Six ways to train</h3><p>Quick-fire maths, table tests, multiple choice, mixed rounds, full cases, and a hot seat against the clock.</p></div>
+        <div class="stack" style="gap:8px"><h3>A reason to come back</h3><p>XP, streaks, weekly leagues and a ladder from Intern to Partner, plus a radar that finds your weak spot.</p></div>
+      </div>
+      <div class="split top stories">
+        <article class="stack"><h3>It reads written answers, for free</h3><p>Two people can be right in completely different words. My grader checks the key ideas first, then uses a language model to catch the ones you phrased your own way. It runs inside the app itself, so no answer costs anything in API fees.</p></article>
+        <article class="stack"><h3>It was broken for weeks, and nobody noticed</h3><p>The clever half was crashing on every request and quietly falling back to keywords. I tracked it down to one missing file in the deployment. Fixing that uncovered two more problems hiding behind it.</p></article>
+      </div>
+      <div class="actions"><a class="btn dark" href="/work/bizpulse">Read the whole story</a><a class="btn plain" href="https://bizpulse.es">Visit BizPulse</a></div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="projects" aria-labelledby="proj">
+    <h2 id="proj" style="margin-bottom:clamp(32px,4vw,52px)">Bigger projects</h2>
+    <div class="stack" style="gap:20px">
+      {rest.map((p, i) => (
+        <article class:list={['panel', 'row', { flip: i % 2 }]}>
+          <Cloud src={p.cloud} yaw={p.yaw} ratio="1.4 / 1" label={alts[p.slug]} class="pic" />
+          <div class="stack body" style="gap:14px">
+            <h3 class="rt"><a href={`/work/${p.slug}`}>{p.name}</a></h3>
+            <p>{p.summary}</p>
+            {p.mine && <p><strong>My part.</strong> {p.mine}</p>}
+            <p class="quiet">{p.meta}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <h2 class="sub">Smaller ones</h2>
+    <ul role="list" class="cols" style="--col:215px;--g:36px 16px">
+      {small.map((p) => <li class="stack" style="gap:8px"><Cloud src={p.cloud} yaw={p.yaw} ratio="1.35 / 1" label={p.name} class="panel" /><h3 style="margin-top:6px">{p.href ? <a href={p.href}>{p.name}</a> : p.name}</h3><p>{p.summary}</p><p class="quiet">{p.meta}</p></li>)}
+    </ul>
+  </section>
+</Base>
+<style>
+  .hero { position: relative; min-height: clamp(620px, calc(100svh - 68px), 920px); display: flex; align-items: flex-end; margin-top: -68px; padding-top: 68px; }
+  .hero :global(.scene) { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(transparent 56px, #000 170px); mask-image: linear-gradient(transparent 56px, #000 170px); }
+  .words { position: relative; width: 100%; padding-bottom: clamp(32px, 5vw, 72px); display: flex; flex-direction: column; gap: 22px; pointer-events: none; }
+  .words > * { max-width: 640px; }
+  .words h1 { font-size: clamp(40px, 6.2vw, 96px); max-width: none; line-height: 0.98; letter-spacing: -0.055em; }
+  .words .lead { max-width: 480px; }
+  .words .actions { pointer-events: auto; }
+  .cap { padding: 0 24px 24px; display: grid; gap: 4px; }
+  .giant { font-weight: 700; font-size: clamp(48px, 9vw, 136px); line-height: 0.95; letter-spacing: -0.06em; }
+  .stories { border-top: 3px solid var(--plum); padding-top: 32px; }
+  .row { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; position: relative; transition: background 0.2s; }
+  .row:hover { background: var(--plum-3); }
+  .row.flip :global(.pic) { order: 2; }
+  .row .body { padding: clamp(24px, 3.4vw, 52px); }
+  .rt { font-size: clamp(26px, 2.9vw, 42px); line-height: 1.1; }
+  .rt a { text-decoration: none; }
+  .rt a::after { content: ''; position: absolute; inset: 0; }
+  .sub { font-size: clamp(26px, 2.9vw, 42px); margin: clamp(56px, 6vw, 88px) 0 28px; }
+  @media (max-width: 860px) { .row { grid-template-columns: 1fr; } .row.flip :global(.pic) { order: 0; } .hero { min-height: 780px; } }
+</style>

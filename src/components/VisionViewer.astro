@@ -1,0 +1,82 @@
+---
+import joints from '../data/hero-joints.json';
+const views = ['Camera', 'Depth', 'Surface', 'Body parts'];
+---
+<div class="viewer" data-joints={JSON.stringify(joints)}>
+  <div class="stage"><canvas role="img" aria-label="A 3D athlete on a pulldown machine, split into four views: camera, depth, surface direction and labelled body parts"></canvas></div>
+  <div class="tabs" role="group" aria-label="Choose a view">{views.map((v, i) => <button type="button" data-view={i} aria-pressed="false">{v}</button>)}</div>
+  <label class="scrub"><span>Move through the rep</span><input type="range" min="0" max="30" step="0.1" value="30" /><output>90°</output></label>
+</div>
+<style>
+  .viewer { border-radius: var(--radius); overflow: hidden; background: #101216; }
+  .stage { position: relative; aspect-ratio: 16 / 9; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .tabs button { min-height: 56px; border: 0; background: #1b1e25; border-right: 2px solid #101216; font-weight: 700; padding: 0 8px; }
+  .tabs button:hover { background: #2a2e38; }
+  .tabs button[aria-pressed='true'] { background: var(--orange); color: var(--plum); }
+  .scrub { display: flex; align-items: center; gap: 18px; padding: 10px 22px; }
+  .scrub input { flex: 1; min-width: 0; height: 44px; accent-color: var(--orange); }
+  .scrub output { width: 110px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  @media (max-width: 700px) { .stage { aspect-ratio: 1 / 1.05; } .scrub span { display: none; } .tabs button { font-size: 16px; } }
+</style>
+<script>
+  import { still } from '../scripts/cloud';
+  type P = [number, number];
+  const REST = [0, 0.492, 0.578, 0.69, 1];
+  const OPEN = [[0, 0.835, 0.89, 0.945, 1], [0, 0.4, 0.89, 0.945, 1], [0, 0.345, 0.4, 0.945, 1], [0, 0.29, 0.345, 0.4, 1]];
+  const BONES = [['neck', 'shoulderL', 'elbowL', 'wristL'], ['neck', 'shoulderR', 'elbowR', 'wristR'], ['head', 'neck', 'pelvis'], ['pelvis', 'hipL', 'kneeL', 'ankleL'], ['pelvis', 'hipR', 'kneeR', 'ankleR']];
+  const TOP = 30;
+  document.querySelectorAll<HTMLElement>('.viewer').forEach((root) => {
+    const { frames, elbow } = JSON.parse(root.dataset.joints!) as { frames: Record<string, P>[]; elbow: number[] };
+    const cv = root.querySelector('canvas')!, g = cv.getContext('2d')!, range = root.querySelector('input')!, out = root.querySelector('output')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')];
+    const img: Record<string, HTMLImageElement> = {};
+    let view = -1, t = TOP, phase = 0.5, edges = [...REST], dirty = true, playing = true, raf = 0, last = 0;
+    const load = (k: string, src: string) => { const m = new Image(); m.onload = () => { img[k] = m; dirty = true; }; m.src = src; };
+    const setView = (v: number) => { view = v; buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === v))); dirty = true; };
+    buttons.forEach((b, i) => b.addEventListener('click', () => setView(view === i ? -1 : i)));
+    range.addEventListener('input', () => { playing = false; t = Number(range.value); dirty = true; });
+
+    function draw() {
+      const W = cv.clientWidth, H = cv.clientHeight, r = Math.min(1.5, devicePixelRatio || 1);
+      if (cv.width !== Math.round(W * r) || cv.height !== Math.round(H * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
+      const s = Math.max(W / 1440, H / 810), ox = Math.min(0, Math.max(W - 1440 * s, W * 0.55 - 922 * s)), oy = (H - 810 * s) / 2, n = Math.round(t);
+      const cx = W < 700 ? edges.map((_, i) => i / 4) : edges;
+      const E = (W < 700 && view >= 0 ? OPEN[view].map((_, i) => (i <= view ? 0 : 1)) : cx).map((e) => Math.round(e * W));
+      g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = '#14161a'; g.fillRect(0, 0, W, H);
+      const room = () => { const m = img.b ?? img.poster; if (!m) return; if (img.b) g.drawImage(m, (n % 6) * 800, Math.floor(n / 6) * 450, 800, 450, ox, oy, 1440 * s, 810 * s); else g.drawImage(m, ox, oy, 1440 * s, 810 * s); };
+      ['r', 'd', 'n', 's'].forEach((k, i) => {
+        if (E[i + 1] <= E[i]) return;
+        g.save(); g.beginPath(); g.rect(E[i], 0, E[i + 1] - E[i], H); g.clip();
+        if (i === 0) room(); else if (i === 3) { g.fillStyle = '#07080a'; g.fillRect(0, 0, W, H); g.globalAlpha = 0.42; room(); g.globalAlpha = 1; } else { const b = i === 1 ? img.bd : img.bn; if (b) g.drawImage(b, ox, oy, 1440 * s, 810 * s); }
+        const m = img[k];
+        if (m) { const cw = m.width / 6, ch = i === 0 ? 810 : 607; g.drawImage(m, (n % 6) * cw, Math.floor(n / 6) * ch, cw, ch, ox + 650 * s, oy, 550 * s, 810 * s); }
+        g.restore();
+      });
+      g.fillStyle = 'rgba(255,240,218,.5)'; for (let i = 1; i < 4; i++) if (E[i] > 0 && E[i] < W) g.fillRect(E[i] - 0.5, 0, 1, H);
+      const q = (t / TOP) * (frames.length - 1), a = Math.min(frames.length - 2, Math.floor(q)), f = q - a;
+      const J = (m: string): P => { const u = frames[a][m], v = frames[a + 1][m]; return [ox + (u[0] + (v[0] - u[0]) * f) * 1440 * s, oy + (u[1] + (v[1] - u[1]) * f) * 810 * s]; };
+      out.textContent = `Elbow ${Math.round(elbow[a] + (elbow[a + 1] - elbow[a]) * f)}°`;
+      if (!img.r) return;
+      g.strokeStyle = '#7CF3FF'; g.fillStyle = '#7CF3FF'; g.lineWidth = 2.5; g.lineCap = g.lineJoin = 'round';
+      BONES.forEach((b) => { g.beginPath(); b.forEach((m, i) => { const p = J(m); if (i) g.lineTo(...p); else g.moveTo(...p); }); g.stroke(); });
+      new Set(BONES.flat()).forEach((m) => { const p = J(m); g.beginPath(); g.arc(p[0], p[1], 4.5, 0, 7); g.fill(); });
+    }
+    function tick(now: number) {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (playing && !still() && img.r) { phase = (phase + dt / 4.6) % 1; t = TOP * (0.5 - 0.5 * Math.cos(phase * 2 * Math.PI)); range.value = String(t); dirty = true; }
+      const to = view < 0 ? REST : OPEN[view];
+      for (let i = 1; i < 4; i++) { const d = to[i] - edges[i]; if (Math.abs(d) > 0.0008) { edges[i] += still() ? d : d * (1 - Math.exp(-dt * 9)); dirty = true; } }
+      if (dirty) { dirty = false; draw(); }
+    }
+    new ResizeObserver(() => { dirty = true; }).observe(cv);
+    let started = false;
+    new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) { cancelAnimationFrame(raf); raf = 0; return; }
+      if (!started) { started = true; load('poster', '/seq/poster.webp'); for (const k of ['r', 'd', 'n', 's', 'b']) load(k, `/seq/sheet_${k}.webp`); load('bd', '/seq/bd.webp'); load('bn', '/seq/bn.webp'); }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    }, { rootMargin: '200px' }).observe(root);
+  });
+</script>

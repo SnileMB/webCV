@@ -1,0 +1,80 @@
+---
+import joints from '../data/set-joints.json';
+const reps = [
+  [1, 'Full pull. The bar comes right down to your chest.'], [1, 'Same again. Nice and even.'], [0.98, 'Still hitting full depth.'], [1, 'Full pull, no swinging.'],
+  [0.97, 'Good. Your pace is holding.'], [0.94, 'Slightly short. You may be getting tired.'], [0.72, 'The bar stops at your chin. This one only counts as a partial.'], [0.58, 'Half a rep. Drop the weight, or stop at six.'],
+] as [number, string][];
+---
+<div class="report" data-joints={JSON.stringify(joints)} data-reps={JSON.stringify(reps)}>
+  <div class="top">
+    <div class="film"><canvas class="cam" role="img" aria-label="A 3D athlete doing a set of eight lat pulldowns, with tracked joints and the target height for the bar"></canvas></div>
+    <div class="verdict" aria-live="polite"><p>Rep <span class="n">7</span> of 8</p><p class="pct display">72%</p><p>of a full pull</p><p class="note">{reps[6][1]}</p></div>
+  </div>
+  <div class="wave"><canvas aria-hidden="true"></canvas><div role="group" aria-label="Pick a rep">{reps.map(([v], i) => <button type="button" aria-pressed={i === 6} aria-label={`Rep ${i + 1}, ${Math.round(v * 100)} percent of a full pull`}>{i + 1}</button>)}</div></div>
+</div>
+<style>
+  .report { background: var(--plum-2); border-radius: var(--radius); overflow: hidden; }
+  .top { display: grid; grid-template-columns: 1.7fr 1fr; }
+  .film { position: relative; aspect-ratio: 960 / 720; background: #1b1d22; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .verdict { padding: clamp(24px, 3vw, 44px); display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+  .report.short .verdict { background: var(--orange); color: var(--plum); }
+  .pct { font-weight: 700; font-size: clamp(56px, 7vw, 108px); line-height: 1; letter-spacing: -0.06em; }
+  .note { margin-top: 12px; font-size: 24px; line-height: 1.32; font-weight: 600; min-height: 4em; }
+  .wave { position: relative; height: 170px; border-top: 2px solid var(--plum); }
+  .wave div { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); }
+  .wave button { border: 0; background: none; padding: 10px 14px; display: flex; align-items: flex-start; font-weight: 700; }
+  .wave button:hover, .wave button[aria-pressed='true'] { background: rgb(255 240 218 / 0.09); }
+  @media (max-width: 860px) { .top { grid-template-columns: 1fr; } .note { min-height: 3em; } .wave button { padding: 8px; } }
+</style>
+<script>
+  import { still } from '../scripts/cloud';
+  type P = [number, number];
+  const BONES = [['neck', 'shoulderL', 'elbowL', 'wristL'], ['neck', 'shoulderR', 'elbowR', 'wristR'], ['head', 'neck', 'pelvis'], ['pelvis', 'hipL', 'kneeL', 'ankleL'], ['pelvis', 'hipR', 'kneeR', 'ankleR']];
+  document.querySelectorAll<HTMLElement>('.report').forEach((root) => {
+    const TJ = JSON.parse(root.dataset.joints!) as Record<string, P>[], reps = JSON.parse(root.dataset.reps!) as [number, string][];
+    const cam = root.querySelector<HTMLCanvasElement>('.cam')!, wave = root.querySelector<HTMLCanvasElement>('.wave canvas')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.wave button')], el = (c: string) => root.querySelector<HTMLElement>(c)!;
+    let film: HTMLImageElement | undefined, rep = 6, at = 6.5, raf = 0, last = 0, dirty = true, shown = -1;
+    const depth = (r: number, p: number) => reps[r][0] * (0.5 - 0.5 * Math.cos(Math.min(1, Math.max(0, p)) * 2 * Math.PI));
+    function show(r: number) {
+      rep = r; if (shown === r) return; shown = r;
+      el('.n').textContent = String(r + 1); el('.pct').textContent = `${Math.round(reps[r][0] * 100)}%`; el('.note').textContent = reps[r][1];
+      root.classList.toggle('short', reps[r][0] < 0.8); buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === r))); dirty = true;
+    }
+    buttons.forEach((b, i) => b.addEventListener('click', () => { at = still() ? i + 0.5 : i; show(i); dirty = true; }));
+    const fit = (c: HTMLCanvasElement) => { const R = Math.min(1.5, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * R) || c.height !== Math.round(h * R)) { c.width = Math.round(w * R); c.height = Math.round(h * R); } const g = c.getContext('2d')!; g.setTransform(R, 0, 0, R, 0, 0); return [g, w, h] as const; };
+    function draw() {
+      const ph = Math.min(1, Math.max(0, at - rep)), d = depth(rep, ph), bad = reps[rep][0] < 0.8;
+      const [g, W, H] = fit(cam);
+      if (film) {
+        const s = Math.max(W / 960, H / 840), ox = (W - 960 * s) / 2, oy = H - 840 * s * 0.97, n = Math.round(d * 24);
+        g.drawImage(film, (n % 5) * 800, Math.floor(n / 5) * 700, 800, 700, ox, oy, 960 * s, 840 * s);
+        const q = d * (TJ.length - 1), a = Math.min(TJ.length - 2, Math.floor(q)), f = q - a;
+        const J = (m: string): P => [ox + (TJ[a][m][0] + (TJ[a + 1][m][0] - TJ[a][m][0]) * f) * 960 * s, oy + (TJ[a][m][1] + (TJ[a + 1][m][1] - TJ[a][m][1]) * f) * 840 * s];
+        const end = TJ[TJ.length - 1], ty = oy + ((end.handL[1] + end.handR[1]) / 2) * 840 * s, hx = (J('handL')[0] + J('handR')[0]) / 2;
+        g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#FFB45C'; g.lineWidth = 3; g.setLineDash([2, 9]); g.beginPath(); g.moveTo(hx - 190 * s, ty); g.lineTo(hx + 190 * s, ty); g.stroke(); g.setLineDash([]);
+        g.font = "700 17px 'Figtree Variable',sans-serif"; g.textBaseline = 'middle'; const tw = g.measureText('Target').width, tx = Math.max(8, hx - 200 * s - tw - 18);
+        g.fillStyle = '#170826'; g.fillRect(tx, ty - 15, tw + 18, 30); g.fillStyle = '#FFB45C'; g.fillText('Target', tx + 9, ty + 1);
+        g.strokeStyle = g.fillStyle = bad ? '#FFB45C' : '#7CF3FF'; BONES.forEach((b) => { g.beginPath(); b.forEach((m, i) => { const p = J(m); if (i) g.lineTo(...p); else g.moveTo(...p); }); g.stroke(); });
+        new Set(BONES.flat()).forEach((m) => { const p = J(m); g.beginPath(); g.arc(p[0], p[1], 5, 0, 7); g.fill(); });
+      }
+      const [v, w, h] = fit(wave), top = 46, bot = h - 18, cw = w / 8, y = (u: number) => bot - (bot - top) * u;
+      v.clearRect(0, 0, w, h); v.strokeStyle = '#FFB45C'; v.lineWidth = 2; v.setLineDash([2, 8]); v.beginPath(); v.moveTo(0, y(1)); v.lineTo(w, y(1)); v.stroke(); v.setLineDash([]);
+      reps.forEach(([p], r) => { v.beginPath(); v.moveTo(r * cw, bot); for (let i = 0; i <= 40; i++) v.lineTo((r + i / 40) * cw, y(depth(r, i / 40))); v.closePath(); v.fillStyle = p < 0.8 ? '#FF7A54' : r === rep ? '#FFF0DA' : '#7A5A9C'; v.fill(); });
+      v.fillStyle = '#FFB45C'; v.fillRect((rep + ph) * cw - 1.5, 0, 3, h);
+    }
+    function tick(now: number) {
+      raf = requestAnimationFrame(tick); const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (!still() && film) { at += dt / 2.6; if (at >= rep + 1.12) { const n = (rep + 1) % 8; at = n; show(n); } dirty = true; }
+      if (dirty) { dirty = false; draw(); }
+    }
+    new ResizeObserver(() => { dirty = true; }).observe(root); show(6);
+    let started = false;
+    new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) { cancelAnimationFrame(raf); raf = 0; return; }
+      if (!started) { started = true; const m = new Image(); m.onload = () => { film = m; dirty = true; }; m.src = '/seq/set.webp'; }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    }, { rootMargin: '200px' }).observe(root);
+  });
+</script>

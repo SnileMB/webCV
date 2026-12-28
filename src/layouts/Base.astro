@@ -1,0 +1,74 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+interface Props { title?: string; description?: string }
+const { title, description = site.description } = Astro.props;
+const full = title ? `${title} | ${site.name}` : site.title;
+const url = new URL(Astro.url.pathname, Astro.site);
+const person = { '@context': 'https://schema.org', '@type': 'Person', name: site.name, url: Astro.site?.href, sameAs: [site.github, site.linkedin, site.medium], alumniOf: 'IE University', knowsAbout: ['Computer vision', 'Machine learning', 'Full-stack development', 'Security'] };
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#170826" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL('/img/share.jpg', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {Astro.url.pathname === '/' && <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-head wrap">
+      <a class="name" href="/">{site.name}</a>
+      <nav aria-label="Main">
+        <a href="/work/exercise-feedback">Thesis</a>
+        <a href="/work/bizpulse">BizPulse</a>
+        <a href="/#projects">Projects</a>
+        <a href="/cv">CV</a>
+        <button type="button" data-motion-toggle hidden>Pause motion</button>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-foot cream" id="contact">
+      <div class="wrap section stack" style="gap:40px">
+        <h2 class="big">Hiring? Say hi.</h2>
+        <div class="cols">
+          <ul role="list">
+            {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+            <li><a href={site.linkedin}>LinkedIn</a></li>
+            <li><a href={site.github}>GitHub</a></li>
+            <li><a href={site.medium}>Medium</a></li>
+          </ul>
+          <p>Open to full-time jobs and internships in software, machine learning, computer vision, security and cloud. In Spain or abroad.</p>
+          <p>IE University, Madrid<br />Computer Science and AI, graduating July 2027<br />Exchange at Simon Fraser University, 2026</p>
+        </div>
+        <p>No cookies, no trackers. Found a security problem? <a href="/.well-known/security.txt">Here’s how to tell me</a>.</p>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/motion';
+      import '../scripts/cloud';
+    </script>
+  </body>
+</html>
+<style>
+  .skip { position: absolute; left: 12px; top: -80px; z-index: 9; background: var(--orange); color: var(--plum); padding: 12px 18px; border-radius: 8px; font-weight: 700; }
+  .skip:focus { top: 12px; }
+  .site-head { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 28px; padding-block: 12px; }
+  .site-head a, .site-head button { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; font-weight: 500; }
+  .site-head .name { font-weight: 700; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 2.2vw, 32px); }
+  nav button { background: none; border: 0; padding: 0; color: var(--mauve); }
+  nav button:hover { color: var(--coral); }
+  .big { font-weight: 700; font-size: clamp(38px, 7vw, 104px); line-height: 1; letter-spacing: -0.055em; }
+  .site-foot li a { display: inline-flex; min-height: 34px; align-items: center; font-weight: 700; }
+</style>

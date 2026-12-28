@@ -1,0 +1,16 @@
+---
+import Project from '../../layouts/Project.astro';
+---
+<Project slug="nasdaq-nlp" headline="Bad news hits harder than good news helps" alt="A voice waveform made of blocks, with one stretch picked out">
+  <section class="wrap section">
+    <div class="head"><h2>One gloomy word outweighs a cheerful one</h2><p>We measured the tone of each call, then how far the stock moved beyond the market over the next few days. Negative words had 2.7 times the pull of positive ones.</p></div>
+    <figure class="panel pad"><svg viewBox="0 0 1000 300" role="img" aria-label="Two bars from a centre line. Negative tone reaches minus 8.92 on the left, positive tone reaches plus 3.31 on the right."><path d="M700 10V290" stroke="#D9BFE8" stroke-width="2" /><rect x="84" y="50" width="616" height="90" fill="#FF7A54" /><rect x="700" y="160" width="229" height="90" fill="#7CF3FF" /><g font-family="Unbounded Variable, Arial Black, sans-serif" font-weight="700" font-size="44" letter-spacing="-2"><text x="108" y="111" fill="#170826">−8.92</text><text x="720" y="221" fill="#170826">+3.31</text></g><g font-family="Figtree Variable, Arial, sans-serif" font-size="25" font-weight="600" fill="#FFF0DA"><text x="722" y="104">Negative tone</text><text x="678" y="214" text-anchor="end">Positive tone</text></g></svg><figcaption class="quiet">Effect of tone on abnormal returns, with controls. The gap is unlikely to be chance (p = 0.042).</figcaption></figure>
+  </section>
+  <section class="light"><div class="wrap section split top"><h2>The truth comes out in the Q&amp;A</h2><div class="stack"><p class="lead">Every call has two halves. First the executives read a script. Then analysts ask questions and nobody has a script.</p><p>Nearly all of the effect came from the second half. The prepared part barely moved anything, however gloomy it sounded.</p></div></div></section>
+  <section class="wrap section split top">
+    <div class="stack"><h2>How we tested it</h2><p>620 calls from 19 tech companies, from 2007 to 2025. We compared a finance word list with TF-IDF and Word2Vec, and checked each one on calls it had never seen.</p><p>The simple word list won. It explained 5.7% of the movement, which sounds tiny. For stock returns, it’s a real signal.</p></div>
+    <div class="stack"><h2>What it can’t do</h2><p>It won’t make you rich. Our best model guessed up or down correctly 59.6% of the time. We say so in the paper, because an honest small result beats an impressive one that falls apart.</p></div>
+  </section>
+  <section class="wrap" style="padding-bottom:var(--gap-y)"><div class="panel pad split"><div class="stack"><h2>Paste a call, get a prediction</h2><p>I built the public dashboard. You can explore every result, or paste in your own text and watch it score the tone and predict the reaction.</p><p>I also wrote the unit tests and CI, and split the setup so the live site stays light.</p></div><div class="actions" style="justify-content:center"><a class="btn" href="https://nasdaq-nlp.streamlit.app/">Try the dashboard</a></div></div></section>
+</Project>
+<style>svg { display: block; width: 100%; height: auto; } figcaption { margin-top: 14px; }</style>

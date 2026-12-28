@@ -1,0 +1,36 @@
+<div class="race panel pad">
+  <div class="top"><div class="stack" style="gap:8px"><h3>Race your own computer</h3><p>Two million simulations, first on one core, then on all of them.</p></div><button type="button" class="btn">Run it</button></div>
+  <ul role="list"><li><span>One core</span><span class="track"><span class="fill" data-bar="0"></span></span><output data-out="0">Not run yet</output></li><li><span>All cores</span><span class="track"><span class="fill all" data-bar="1"></span></span><output data-out="1">Not run yet</output></li></ul>
+  <p class="msg" aria-live="polite">Nothing leaves your browser.</p>
+</div>
+<style>
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }
+  ul { display: grid; gap: 12px; margin: 30px 0 18px; } li { display: grid; grid-template-columns: 90px 1fr 170px; gap: 18px; align-items: center; font-weight: 700; }
+  .track { height: 52px; background: var(--plum); border-radius: 10px; overflow: hidden; } .fill { display: block; height: 100%; width: 100%; transform: scaleX(0); transform-origin: left; background: var(--coral); transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); } .fill.all { background: var(--cyan); }
+  output { font-variant-numeric: tabular-nums; }
+  @media (max-width: 700px) { li { grid-template-columns: 1fr; gap: 6px; } }
+</style>
+<script>
+  const TOTAL = 2_000_000;
+  document.querySelectorAll<HTMLElement>('.race').forEach((r) => {
+    const btn = r.querySelector('button')!, msg = r.querySelector('.msg')!;
+    const run = async (n: number) => {
+      const w = Array.from({ length: n }, () => new Worker(new URL('../scripts/crash.worker.ts', import.meta.url), { type: 'module' }));
+      const go = (each: number) => Promise.all(w.map((x, i) => new Promise<number>((ok, no) => { x.onmessage = (e) => ok(e.data); x.onerror = no; x.postMessage({ trials: each, seed: 67 + i * 7919 }); })));
+      await go(20_000); // warm up, so start-up time doesn't count
+      const t = performance.now(), hits = (await go(Math.floor(TOTAL / n))).reduce((a, b) => a + b, 0), ms = performance.now() - t;
+      w.forEach((x) => x.terminate()); return { ms, p: hits / TOTAL };
+    };
+    btn.addEventListener('click', async () => {
+      btn.disabled = true; btn.textContent = 'Running…'; const cores = Math.max(2, navigator.hardwareConcurrency || 4);
+      const bar = (i: number, v: number) => { r.querySelector<HTMLElement>(`[data-bar="${i}"]`)!.style.transform = `scaleX(${v})`; }, out = (i: number, s: string) => { r.querySelector(`[data-out="${i}"]`)!.textContent = s; };
+      bar(0, 0); bar(1, 0); out(0, 'Running…'); out(1, 'Waiting');
+      try {
+        const a = await run(1); bar(0, 1); out(0, `${(a.ms / 1000).toFixed(2)} s`); out(1, 'Running…');
+        const b = await run(cores); bar(1, Math.min(1, b.ms / a.ms)); out(1, `${(b.ms / 1000).toFixed(2)} s on ${cores}`);
+        msg.textContent = `All cores were ${(a.ms / b.ms).toFixed(1)} times faster. In this simplified market, five or more indices crash together on ${(b.p * 100).toFixed(1)}% of days.`;
+      } catch { msg.textContent = 'Your browser blocked the background workers, so this can’t run here.'; }
+      btn.disabled = false; btn.textContent = 'Run it again';
+    });
+  });
+</script>

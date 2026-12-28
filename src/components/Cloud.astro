@@ -1,0 +1,5 @@
+---
+interface Props { src: string; label: string; yaw?: number; hero?: boolean; ratio?: string; class?: string }
+const { src, label, yaw = 0, hero, ratio, class: cls } = Astro.props;
+---
+<point-cloud src={src} yaw={yaw} hero={hero ? '' : undefined} role="img" tabindex="0" aria-label={`${label}. Use the left and right arrow keys to turn it.`} class={cls} style={ratio ? `aspect-ratio:${ratio}` : undefined}></point-cloud>

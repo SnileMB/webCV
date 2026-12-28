@@ -1,0 +1,35 @@
+---
+const films = [['Heist', 0.8, 0.45], ['Space epic', 0.55, 0.85], ['Slow romance', -0.75, -0.35], ['Courtroom drama', -0.3, 0.55], ['Monster movie', 0.75, -0.55], ['Family comedy', -0.45, -0.8], ['War story', 0.2, 0.7], ['Coming of age', -0.8, 0.2], ['Car chase', 0.9, -0.1]] as [string, number, number][];
+---
+<div class="taste panel" data-films={JSON.stringify(films)}>
+  <div class="map"><svg viewBox="-110 -110 220 220" role="img" aria-label="A map of films. A dot marked You moves toward films you like."><g class="dots"></g><path class="trail" fill="none" stroke="#FFB45C" stroke-width="1.6" stroke-linejoin="round"></path><circle class="you" r="6" fill="#7CF3FF"></circle><text class="yl" fill="#7CF3FF" font-size="9" font-weight="700">You</text></svg></div>
+  <div class="side stack"><p class="quiet">Would you watch this?</p><p class="film display" aria-live="polite">Heist</p><div class="actions"><button type="button" class="btn" data-s="1">Yes</button><button type="button" class="btn skip" data-s="-1">No</button><button type="button" class="btn plain" data-reset>Start over</button></div><p class="next">Next up is whatever sits closest to you on the map.</p></div>
+</div>
+<style>
+  .taste { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; } .map { padding: 12px; } svg { display: block; width: 100%; height: auto; max-height: 520px; }
+  .side { padding: clamp(24px, 3vw, 44px); } .film { font-weight: 650; font-size: clamp(30px, 3.8vw, 54px); line-height: 1.05; min-height: 2.1em; display: flex; align-items: flex-end; } .skip { background: var(--plum-3); color: var(--cream); }
+  .you, .yl { transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @media (max-width: 860px) { .taste { grid-template-columns: 1fr; } }
+</style>
+<script>
+  type F = [string, number, number];
+  const NS = 'http://www.w3.org/2000/svg';
+  document.querySelectorAll<HTMLElement>('.taste').forEach((r) => {
+    const films = JSON.parse(r.dataset.films!) as F[], $ = <T extends Element>(s: string) => r.querySelector<T>(s)!;
+    let me = [0, 0], seen = new Set<number>(), cur = 0, trail = [[0, 0]];
+    const labels = films.map(([n, x, y]) => { const c = document.createElementNS(NS, 'circle'), t = document.createElementNS(NS, 'text'); c.setAttribute('cx', String(x * 90)); c.setAttribute('cy', String(-y * 90)); c.setAttribute('r', '3.4'); t.setAttribute('x', String(x * 90)); t.setAttribute('y', String(-y * 90 - 7)); t.setAttribute('text-anchor', x > 0.6 ? 'end' : x < -0.6 ? 'start' : 'middle'); t.setAttribute('font-size', '8'); t.textContent = n; $('.dots').append(c, t); return [c, t]; });
+    const next = () => { const o = films.map((f, i) => ({ i, d: f[1] * me[0] + f[2] * me[1] })).filter((q) => !seen.has(q.i)).sort((a, b) => b.d - a.d); return o[0]?.i ?? -1; };
+    function paint() {
+      const p = `translate(${me[0] * 90}px, ${-me[1] * 90}px)`; $<SVGElement>('.you').style.transform = p; $<SVGElement>('.yl').style.transform = `${p} translate(9px, 3px)`;
+      $('.trail').setAttribute('d', 'M' + trail.map(([x, y]) => `${x * 90} ${-y * 90}`).join('L'));
+      labels.forEach(([c, t], i) => { const f = i === cur ? '#FFB45C' : seen.has(i) ? '#6b4d8c' : '#FFF0DA'; c.setAttribute('fill', f); t.setAttribute('fill', i === cur ? '#FFB45C' : seen.has(i) ? '#a58abd' : '#FFF0DA'); });
+      $('.film').textContent = cur < 0 ? 'That’s all of them' : films[cur][0]; r.querySelectorAll<HTMLButtonElement>('[data-s]').forEach((b) => { b.disabled = cur < 0; b.style.opacity = cur < 0 ? '0.4' : '1'; });
+    }
+    r.querySelectorAll<HTMLButtonElement>('[data-s]').forEach((b) => b.addEventListener('click', () => {
+      if (cur < 0) return; const s = Number(b.dataset.s), f = films[cur]; me = [me[0] + s * 0.42 * f[1], me[1] + s * 0.42 * f[2]];
+      const n = Math.hypot(...me); if (n > 1) me = me.map((v) => v / n); // the norm cap: no single taste can run away
+      trail.push([...me]); seen.add(cur); cur = next(); paint();
+    }));
+    $('[data-reset]').addEventListener('click', () => { me = [0, 0]; seen = new Set(); cur = 0; trail = [[0, 0]]; paint(); }); paint();
+  });
+</script>

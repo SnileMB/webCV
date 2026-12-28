@@ -1,0 +1,38 @@
+---
+/* The question and answer are an example. The two scores (25% and 100%) are from a real answer in production. */
+const ideas = [
+  { idea: 'Net income falls', by: 'keywords', said: '“net income goes down by about 7”' },
+  { idea: 'Depreciation is added back', by: 'meaning', said: '“but no money actually left, so you put the 10 back”' },
+  { idea: 'Cash ends up higher', by: 'meaning', said: '“you’re left with a bit more in the bank”' },
+  { idea: 'The gain is the tax you saved', by: 'meaning', said: '“because you handed less to the government”' },
+];
+---
+<div class="demo panel">
+  <div class="q"><p class="quiet">Question</p><h3>Depreciation goes up by 10. What happens to cash?</h3><p class="quiet" style="margin-top:22px">Someone’s answer</p><p class="lead">“Net income goes down by about 7, but no money actually left, so you put the 10 back. You’re left with a bit more in the bank, because you handed less to the government.”</p></div>
+  <div class="a">
+    <div class="sw" role="group" aria-label="Which passes to run"><button type="button" aria-pressed="true" data-pass="1">Keywords only</button><button type="button" aria-pressed="false" data-pass="2">Keywords, then meaning</button></div>
+    <ul role="list">{ideas.map((i) => <li data-by={i.by}><span class="dot" aria-hidden="true"></span><span><strong>{i.idea}</strong><span class="said">{i.said}</span></span></li>)}</ul>
+    <p class="score display" aria-live="polite">25%</p>
+  </div>
+</div>
+<style>
+  .demo { display: grid; grid-template-columns: 1fr 1.05fr; }
+  .q, .a { padding: clamp(24px, 3vw, 44px); } .a { background: var(--plum-3); display: flex; flex-direction: column; gap: 22px; }
+  .q { display: flex; flex-direction: column; gap: 6px; }
+  .sw { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sw button { min-height: 46px; padding: 0 18px; border-radius: 23px; border: 2px solid var(--mauve); background: none; font-weight: 700; }
+  .sw button[aria-pressed='true'] { background: var(--orange); border-color: var(--orange); color: var(--plum); }
+  li { display: flex; gap: 14px; padding: 11px 0; color: var(--mauve); }
+  .said { display: none; }
+  .dot { flex: none; width: 24px; height: 24px; margin-top: 3px; border-radius: 50%; border: 3px solid var(--mauve); }
+  li.hit { color: var(--cream); } li.hit .dot { background: var(--cyan); border-color: var(--cyan); } li.hit .said { display: block; }
+  .score { font-weight: 700; font-size: clamp(56px, 7vw, 104px); line-height: 1; letter-spacing: -0.06em; margin-top: auto; }
+  @media (max-width: 860px) { .demo { grid-template-columns: 1fr; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('.demo').forEach((d) => {
+    const b = [...d.querySelectorAll<HTMLButtonElement>('[data-pass]')], score = d.querySelector('.score')!;
+    const run = (p: string) => { b.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.pass === p))); d.querySelectorAll<HTMLElement>('li').forEach((l) => l.classList.toggle('hit', l.dataset.by === 'keywords' || p === '2')); score.textContent = p === '2' ? '100%' : '25%'; };
+    b.forEach((x) => x.addEventListener('click', () => run(x.dataset.pass!))); run('1');
+  });
+</script>

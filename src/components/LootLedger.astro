@@ -1,0 +1,23 @@
+---
+const rows = [['Mira', 'Royal bag', 1, 1], ['Mira', 'Ancient hammer', 2, 2], ['Tobin', 'Avalonian staff', 1, 0], ['Tobin', 'Runes', 40, 40], ['Kessa', 'Demon cape', 1, 0], ['Kessa', 'Silver sack', 3, 1]] as [string, string, number, number][];
+---
+<div class="ledger panel pad">
+  <div class="scroll-x"><table><thead><tr><th scope="col">Player</th><th scope="col">Item</th><th scope="col">Picked up</th><th scope="col">Handed in</th><th scope="col">Result</th></tr></thead>
+  <tbody>{rows.map(([p, i, a, b]) => <tr class:list={{ bad: a > b }} data-key={`${p}-${i}`}><td>{p}</td><td>{i}</td><td>{a}</td><td>{b}</td><td class="res">{a > b ? `${a - b} missing` : 'All there'}</td></tr>)}</tbody></table></div>
+  <div class="act"><p>Tobin says he traded the staff to Mira, who handed it in. He has a screenshot.</p><button type="button" class="btn">Check the screenshot</button></div>
+</div>
+<style>
+  .bad td { background: rgb(255 122 84 / 0.14); } .bad .res { color: #ff9b7d; font-weight: 700; } td:first-child, th:first-child { padding-left: 14px; } .cleared .res { color: var(--cyan); font-weight: 700; }
+  table { min-width: 620px; } .act { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; border-top: 2px solid var(--line); padding-top: 24px; } .act p { flex: 1 1 380px; }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('.ledger').forEach((r) => {
+    const b = r.querySelector('button')!, row = r.querySelector<HTMLElement>('[data-key="Tobin-Avalonian staff"]')!, p = r.querySelector('.act p')!; let step = 0;
+    b.addEventListener('click', () => {
+      step = (step + 1) % 3;
+      if (step === 1) { p.textContent = 'Found the trade window. It reads “Mira”, and the icon matches the staff. Does that look right to you?'; b.textContent = 'Yes, clear it'; }
+      if (step === 2) { row.classList.replace('bad', 'cleared'); row.querySelector('.res')!.textContent = 'Traded to Mira'; p.textContent = 'Cleared. The tool only ever suggests. A person makes the call.'; b.textContent = 'Start over'; }
+      if (step === 0) { row.classList.replace('cleared', 'bad'); row.querySelector('.res')!.textContent = '1 missing'; p.textContent = 'Tobin says he traded the staff to Mira, who handed it in. He has a screenshot.'; b.textContent = 'Check the screenshot'; }
+    });
+  });
+</script>

@@ -1,0 +1,22 @@
+---
+import Project from '../../layouts/Project.astro';
+import CrashRace from '../../components/CrashRace.astro';
+---
+<Project slug="gpu-monte-carlo" headline="100 million trading days in seconds" alt="Dozens of simulated paths spreading out from one point">
+  <section class="wrap section split top"><h2>What if they all fall at once?</h2><div class="stack"><p class="lead">One bad day in one market is normal. Fifteen European indices falling together is a crisis. How often should you expect it?</p><p>We took ten years of prices, measured how the markets move together, and simulated 100 million days. We counted the ones where at least five indices lost more than 2%.</p></div></section>
+  <section class="wrap" style="padding-bottom:var(--gap-y)"><CrashRace /><p class="quiet" style="margin-top:14px">A simplified version, made for this page. The project itself uses real index data.</p></section>
+  <section class="light"><div class="wrap section">
+    <h2 style="margin-bottom:44px">The same problem, five ways</h2>
+    <ol class="steps"><li><h3>Python</h3><p>Easy to read, and our starting line.</p></li><li><h3>C</h3><p>One core, no shortcuts. Proof that the maths is right.</p></li><li><h3>OpenMP</h3><p>Every core in one machine, sharing memory.</p></li><li><h3>MPI</h3><p>Many machines passing messages to each other.</p></li><li><h3>CUDA</h3><p>A graphics card running thousands of days side by side.</p></li></ol>
+  </div></section>
+  <section class="wrap section">
+    <div class="head"><h2>Why a graphics card is so good at this</h2><p>Each simulated day has nothing to do with the next one. So every thread takes one day, and nobody waits for anybody.</p></div>
+    <div class="cols" style="--col:300px"><div class="stack" style="gap:8px"><h3>Its own dice</h3><p>Every thread gets a separate stream of random numbers, so no two days are secretly the same.</p></div><div class="stack" style="gap:8px"><h3>Its own desk</h3><p>Threads run in groups of 256 and keep their working numbers in fast memory on the chip.</p></div><div class="stack" style="gap:8px"><h3>Its own answer box</h3><p>Each thread writes to one slot and nobody else touches it, so there are no locks.</p></div></div>
+    <div class="panel pad split" style="margin-top:48px"><p class="display big">192 times faster</p><p>That’s the team’s measured gain from Python to CUDA: from about 188,000 simulations a second to 36 million. A run that took nine minutes finished in under three seconds.</p></div>
+  </section>
+  <section class="wrap split top" style="padding-bottom:var(--gap-y)"><h2>My part was the measuring</h2><div class="stack"><p>I wrote the scripts that show how the program scales. One keeps the problem the same size and adds threads. The other grows both together. They reveal the point where extra cores stop paying off.</p><p>I also added structured logs to the OpenMP version, so a run on the university cluster that fails at 3am leaves an explanation behind.</p></div></section>
+</Project>
+<style>
+  .steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 28px; } .steps li { border-top: 4px solid var(--plum); padding-top: 16px; display: grid; gap: 6px; align-content: start; }
+  .big { font-weight: 700; font-size: clamp(38px, 5.4vw, 80px); line-height: 1; letter-spacing: -0.055em; color: var(--orange); }
+</style>
