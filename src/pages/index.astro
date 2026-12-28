@@ -3,6 +3,7 @@ import { path } from '../data/path';
 import Base from '../layouts/Base.astro';
 import Cloud from '../components/Cloud.astro';
 import HotSeat from '../components/HotSeat.astro';
+import { site } from '../data/site';
 import { main, small } from '../data/projects';
 const rest = main.filter((p) => !['exercise-feedback', 'bizpulse'].includes(p.slug));
 const lifts = [
@@ -26,7 +27,7 @@ const alts: Record<string, string> = {
     <div class="wrap words">
       <h1>Alejandro<br />Helmrich</h1>
       <p class="lead">Currently exploring how computer vision can help us improve exercise technique for gym workouts for my thesis. Interested in ML systems, computer vision, cyber security and full-stack development. Computer Science and AI fourth-year student, open to jobs and internships.</p>
-      <div class="actions"><a class="btn" href={path('/cv/')}>Read my CV</a><a class="btn plain" href="#projects">See the projects</a></div>
+      <div class="actions"><a class="btn" href={path('/cv/')}>Read my CV</a>{site.email && <a class="btn plain" href={`mailto:${site.email}`}>Email me</a>}<a class="btn plain more" href="#projects">See the projects</a></div>
     </div>
   </section>
 
@@ -80,7 +81,7 @@ const alts: Record<string, string> = {
     </div>
 
     <h2 class="sub">Smaller ones</h2>
-    <ul role="list" class="cols" style="--col:215px;--g:36px 16px">
+    <ul role="list" class="cols" style="--col:280px;--g:36px 20px">
       {small.map((p) => <li class="stack" style="gap:8px"><Cloud src={p.cloud} yaw={p.yaw} ratio="1.35 / 1" label={p.name} class="panel" /><h3 style="margin-top:6px">{p.href ? <a href={p.href}>{p.name}</a> : p.name}</h3><p>{p.summary}</p><p class="quiet">{p.meta}</p></li>)}
     </ul>
   </section>
@@ -105,5 +106,5 @@ const alts: Record<string, string> = {
   .rt a::after { content: ''; position: absolute; inset: 0; }
   .sub { font-size: clamp(26px, 2.9vw, 42px); margin: clamp(56px, 6vw, 88px) 0 28px; }
   @media (max-width: 860px) { .row { grid-template-columns: 1fr; } .row.flip :global(.pic) { order: 0; } .hero { min-height: 780px; } }
-  @media (max-width: 760px) { .hero { min-height: 930px; } }
+  @media (max-width: 760px) { .hero { min-height: 930px; } .hero .more { display: none; } }
 </style>

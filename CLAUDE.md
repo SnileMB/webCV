@@ -80,9 +80,9 @@ The idea is that the site sees the world like a depth camera. Every project is a
 
 ## Privacy rules
 
-- No phone number, home address, personal email or ID, in the site, commits or this file. If an email is shown, use an alias.
+- No phone number, home address or ID, in the site, commits or this file. The email in `site.ts` is public on purpose.
 - Guild Economy Toolkit is the public name of a private project. Don't add its internal name or repo link.
-- Don't link to private repos. Thesis assistant and AfterEats have no links for that reason.
+- Don't link to private repos. Thesis assistant has no link for that reason.
 - No real names or footage of other people without their OK.
 
 ## Facts you can use
@@ -135,6 +135,5 @@ The idea is that the site sees the world like a depth camera. Every project is a
 ## Still to do
 
 - [ ] Optional: a custom domain, added in the repo's Pages settings. The workflow picks it up by itself
-- [ ] Add an email alias in `site.ts`
 - [ ] Replace thesis simulations with real clips and results when they exist
 - [ ] Renew `public/.well-known/security.txt` before 30 November 2027

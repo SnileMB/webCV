@@ -1,4 +1,4 @@
-/** The two CVs on /cv. Never add a phone number, home address or personal email here: this repo and the site are public. */
+/** The two CVs on /cv. The email comes from site.ts. Never add a phone number or home address here: this repo and the site are public. */
 export interface Entry { name: string; note?: string; href?: string; place?: string; role?: string; date: string; line?: string; points?: string[] }
 export interface CV { id: string; tab: string; /** File name of the PDF, made by scripts/make-pdfs.sh */ pdf: string; summary: string; experience: Entry[]; projects: Entry[]; tools: string }
 

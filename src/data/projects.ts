@@ -80,9 +80,7 @@ export interface SmallProject { name: string; summary: string; meta: string; clo
 
 export const small: SmallProject[] = [
   { name: 'MoneySplit', cloud: 'money', yaw: -0.4, summary: 'Splits commission income across a team with progressive tax for Spain, the US or custom brackets. REST API, 547 tests.', meta: 'Solo, 2025. FastAPI, React, Docker', href: gh + 'SnileMB/MoneySplit' },
-  { name: 'BOBLUR', cloud: 'boblur', yaw: -0.4, summary: 'A calorie tracker where the AI’s guess is only a draft. You correct it before anything is saved.', meta: 'Solo, early days. TypeScript, Supabase', href: gh + 'SnileMB/calorieappSni' },
   { name: 'Game-playing bots', cloud: 'bots', yaw: -0.5, summary: 'AI players for Uno, Quoridor and Ghosts.', meta: 'Team, 2025. Python', href: gh + 'Diechi09/AI_Reasoning_Games' },
   { name: 'Thesis assistant', cloud: 'capstone', yaw: -0.3, summary: 'A Discord bot that picks my next task, sends reminders and compares experiment runs.', meta: 'Solo, 2026. TypeScript, Cloudflare Workers' },
-  { name: 'AfterEats', cloud: 'aftereats', yaw: -0.4, summary: 'Finds somewhere to eat after a night out.', meta: 'Early web project, 2024' },
 ];
 export const bySlug = (slug: string) => main.find((p) => p.slug === slug)!;
