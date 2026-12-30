@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import { articles, sources, topics } from '../data/reading';
+const band = (l: number) => (l < 3 ? 'easy' : l < 4 ? 'medium' : 'hard'), wide = (n: number) => (n < 3 ? 'general' : 'niche');
+const day = (d: string, lang: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-GB', { day: 'numeric', month: lang === 'de' ? 'long' : 'short', timeZone: 'UTC' });
+const low = (s: string) => (s.startsWith('AI') ? s : s[0].toLowerCase() + s.slice(1));
+const blurb = (a: (typeof articles)[number], lang: string) => {
+  const b = band(a.level), w = wide(a.niche);
+  return lang === 'de'
+    ? `Ein ${{ easy: 'dünnes', medium: 'mittleres', hard: 'dickes' }[b]} Buch. Thema: ${topics[a.topic].de}, ${w === 'niche' ? 'Nische' : 'allgemein'}. Erschienen am ${day(a.date, lang)}.`
+    : `A ${{ easy: 'thin', medium: 'medium', hard: 'thick' }[b]} one about ${low(topics[a.topic].en)}, ${w}. Out ${day(a.date, lang)}.`;
+};
+// The same article always gets the same book, so the shelf doesn't reshuffle every day.
+const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const book = (a: (typeof articles)[number]) => {
+  const r = hash(a.url), { name, lang } = sources[a.source], b = band(a.level);
+  return { ...a, by: name, lang, band: b, wide: wide(a.niche), blurb: blurb(a, lang), w: { easy: 26, medium: 44, hard: 72 }[b] + (r % 6), h: [246, 226, 182, 164][a.niche - 1] - ((r >>> 3) % 13), top: 20 + ((r >>> 6) % 30), stripe: [5, 16, 5, 34][(r >>> 9) % 4] };
+};
+const books = articles.map(book), ids = Object.keys(topics);
+const shelves = (['en', 'de'] as const).map((lang) => ({ lang, name: lang === 'en' ? 'In English' : 'Auf Deutsch', groups: ids.map((id) => books.filter((b) => b.lang === lang && b.topic === id)).filter((g) => g.length) }));
+const first = books.find((b) => b.lang === 'en')!;
+const filters = [
+  { id: 'band', label: 'Difficulty', options: [['', 'Any thickness'], ['easy', 'Thin, easy'], ['medium', 'Medium'], ['hard', 'Thick, hard']] },
+  { id: 'wide', label: 'General or niche', options: [['', 'Any height'], ['general', 'Tall, general'], ['niche', 'Short, niche']] },
+];
+---
+<Base title="My own interests" description="The cyber security articles I want to read, as a bookshelf, in English and German." tone="cream">
+  <meta slot="head" name="robots" content="noindex" />
+  <div class="wrap page" id="shelf">
+    <div class="top" data-top>
+      <a class="cover" data-cover target="_blank" rel="noopener" href={first.url} data-band={first.band} style={`--ink:${topics[first.topic].ink};--band:${topics[first.topic].band}`}>
+        <span class="spine"></span><span class="front"><span class="title" data-title data-len="m">{first.title}</span><span class="by" data-by>{first.by}</span></span>
+      </a>
+      <div class="about">
+        <h1>My own interests</h1>
+        <p class="lead" data-blurb aria-live="polite">{first.blurb}</p>
+        <a class="btn dark" data-read target="_blank" rel="noopener" href={first.url}>Read it</a>
+        <div class="filters" data-filters hidden>
+          {filters.map((f) => <div role="group" aria-label={f.label}>{f.options.map(([v, n], i) => <button type="button" data-filter={f.id} data-value={v} aria-pressed={i === 0}>{n}</button>)}</div>)}
+        </div>
+      </div>
+    </div>
+    <div class="topics" role="group" aria-label="Topic" data-filters hidden>
+      <button type="button" data-filter="topic" data-value="" aria-pressed="true"><i class="all"></i><span>Every colour</span></button>
+      {ids.map((id) => <button type="button" data-filter="topic" data-value={id} aria-pressed="false"><i style={`background:${topics[id].ink}`}></i><span>{topics[id].en}</span></button>)}
+    </div>
+    {shelves.map((s) => (
+      <section>
+        <h2 lang={s.lang}>{s.name}</h2>
+        <div class="shelf" lang={s.lang}>
+          {s.groups.map((g) => g.map((b, i) => (
+            <a class:list={['book', { last: i === g.length - 1 }]} href={b.url} target="_blank" rel="noopener" aria-label={`${b.title}, ${b.by}`} data-title={b.title} data-by={b.by} data-blurb={b.blurb} data-topic={b.topic} data-band={b.band} data-wide={b.wide} data-date={b.date}
+              style={`--w:${b.w};--h:${b.h};--top:${b.top}px;--stripe:${b.stripe}px;--ink:${topics[b.topic].ink};--band:${topics[b.topic].band}`}></a>
+          )))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .page { padding-block: clamp(20px, 2.4vw, 36px) clamp(64px, 8vw, 116px); display: flex; flex-direction: column; gap: clamp(30px, 3.4vw, 48px); }
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 36px clamp(40px, 7vw, 110px); scroll-margin-top: 12px; }
+  .cover { flex: 0 1 330px; min-width: min(280px, 100%); height: 430px; display: flex; transform: rotate(-3deg); text-decoration: none; filter: drop-shadow(0 18px 24px rgb(23 8 38 / 0.28)); color: var(--band); }
+  .cover:hover { color: var(--band); }
+  .spine { flex: none; width: 34px; background: var(--ink); filter: brightness(0.78); border-radius: 6px 0 0 6px; } .cover[data-band='easy'] .spine { width: 16px; } .cover[data-band='hard'] .spine { width: 62px; }
+  .front { flex: 1; min-width: 0; background: var(--ink); border-radius: 0 10px 10px 0; border-left: 2px solid rgb(23 8 38 / 0.35); padding: 28px 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  .title { font: 700 24px/1.18 var(--display); letter-spacing: -0.045em; hyphens: auto; overflow-wrap: break-word; } .title[data-len='s'] { font-size: 31px; } .title[data-len='l'] { font-size: 19px; }
+  .by { font-weight: 600; }
+  .about { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  h1 { font-size: clamp(34px, 5.2vw, 78px); } h2 { font-weight: 700; font-size: clamp(25px, 2.7vw, 40px); line-height: 1.15; margin-bottom: 16px; }
+  .filters { padding-top: 10px; } .filters > div, .topics { display: flex; flex-wrap: wrap; gap: 0 26px; }
+  .filters button, .topics button { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 500; text-decoration-thickness: 3px; text-underline-offset: 0.35em; display: inline-flex; align-items: center; gap: 9px; }
+  .filters button:hover, .topics button:hover span { text-decoration: underline; } button[aria-pressed='true'] { font-weight: 700; } .filters button[aria-pressed='true'], .topics button[aria-pressed='true'] span { text-decoration: underline; text-decoration-thickness: 3px; }
+  .topics i { width: 13px; height: 24px; border-radius: 2px; } .all { background: linear-gradient(180deg, var(--orange) 0 25%, var(--coral) 25% 50%, var(--mauve) 50% 75%, #7a3a8e 75%); }
+  .shelf { --k: 1; --row: calc(var(--k) * 266px); display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 3px; background: repeating-linear-gradient(180deg, transparent 0 var(--row), var(--line) var(--row) calc(var(--row) + 16px)); }
+  .book { position: relative; flex: none; width: calc(var(--k) * var(--w) * 1px); height: calc(var(--k) * var(--h) * 1px); margin: calc(var(--row) - var(--k) * var(--h) * 1px) 0 16px; border-radius: 4px 4px 0 0; background: var(--ink); overflow: hidden; transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.3s; }
+  .book.last { margin-right: calc(var(--k) * 34px); }
+  .book::before, .book::after { content: ''; position: absolute; inset-inline: 0; background: var(--band); opacity: 0.85; } .book::before { top: var(--top); height: var(--stripe); } .book::after { bottom: 26px; height: 5px; }
+  .book:hover, .book:focus-visible { transform: translateY(-14px); } .book.on { transform: translateY(-18px); } .book.off { opacity: 0.13; pointer-events: none; }
+  @media (max-width: 700px) { .shelf { --k: 0.64; } }
+</style>
+<script>
+  // Hover or focus previews a book, a click takes it off the shelf, a second click opens it. Without JavaScript every book is a plain link.
+  const root = document.querySelector<HTMLElement>('#shelf')!, $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const books = [...root.querySelectorAll<HTMLAnchorElement>('.book')], newest = [...books].sort((a, b) => b.dataset.date!.localeCompare(a.dataset.date!));
+  const cover = $<HTMLAnchorElement>('[data-cover]'), title = $('[data-title]'), by = $('[data-by]'), blurb = $('[data-blurb]'), read = $<HTMLAnchorElement>('[data-read]');
+  const want: Record<string, string> = { band: '', wide: '', topic: '' };
+  const fits = (b: HTMLElement) => Object.entries(want).every(([k, v]) => !v || b.dataset[k] === v);
+  let picked = books.find((b) => b.href === cover.href) ?? books[0];
+
+  function show(b: HTMLAnchorElement) {
+    const lang = b.closest<HTMLElement>('[lang]')!.lang, t = b.dataset.title!;
+    title.textContent = t; title.dataset.len = t.length < 40 ? 's' : t.length < 66 ? 'm' : 'l'; by.textContent = b.dataset.by!; blurb.textContent = b.dataset.blurb!; read.textContent = lang === 'de' ? 'Lesen' : 'Read it';
+    cover.href = read.href = b.href; cover.dataset.band = b.dataset.band; for (const e of [title, blurb, read]) e.lang = lang;
+    for (const p of ['--ink', '--band']) cover.style.setProperty(p, b.style.getPropertyValue(p));
+    for (const x of books) x.classList.toggle('on', x === b);
+  }
+  const pick = (b: HTMLAnchorElement) => { picked = b; show(b); };
+  for (const b of books) {
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(b); });
+    b.addEventListener('focus', () => { if (b.matches(':focus-visible')) show(b); });
+    b.addEventListener('click', (e) => {
+      if (b === picked || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault(); pick(b);
+      const top = $('[data-top]'); if (cover.getBoundingClientRect().bottom < 80) top.scrollIntoView({ block: 'start' });
+    });
+  }
+  // Moving from a shelf up to the cover passes over other books, so go back to the picked one on the way out.
+  for (const s of root.querySelectorAll('.shelf')) { s.addEventListener('pointerleave', () => show(picked)); s.addEventListener('focusout', () => show(picked)); }
+  for (const f of root.querySelectorAll<HTMLElement>('[data-filters]')) f.hidden = false;
+  for (const o of root.querySelectorAll<HTMLButtonElement>('[data-filter]')) o.addEventListener('click', () => {
+    const k = o.dataset.filter!; want[k] = o.dataset.value!;
+    for (const x of root.querySelectorAll(`[data-filter="${k}"]`)) x.setAttribute('aria-pressed', String(x === o));
+    for (const b of books) { const off = !fits(b); b.classList.toggle('off', off); b.tabIndex = off ? -1 : 0; b.toggleAttribute('aria-hidden', false); if (off) b.setAttribute('aria-hidden', 'true'); }
+    if (!fits(picked)) { const b = newest.find(fits); if (b) pick(b); else blurb.textContent = 'No book like that right now. Try another mix.'; } else show(picked);
+  });
+  pick(picked);
+</script>

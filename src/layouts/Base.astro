@@ -2,8 +2,9 @@
 import '../styles/global.css';
 import { site } from '../data/site';
 import { path } from '../data/path';
-interface Props { title?: string; description?: string }
-const { title, description = site.description } = Astro.props;
+/** `tone="cream"` turns the page light and its footer violet. */
+interface Props { title?: string; description?: string; tone?: 'cream' }
+const { title, description = site.description, tone } = Astro.props;
 const full = title ? `${title} | ${site.name}` : site.title;
 const url = new URL(Astro.url.pathname, Astro.site);
 const home = path('/');
@@ -32,7 +33,7 @@ const person = { '@context': 'https://schema.org', '@type': 'Person', name: site
     {Astro.url.pathname.replace(/\/?$/, '/') === home && <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />}
     <slot name="head" />
   </head>
-  <body>
+  <body class={tone}>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-head wrap">
       <a class="name" href={home}>{site.name}</a>
@@ -44,7 +45,7 @@ const person = { '@context': 'https://schema.org', '@type': 'Person', name: site
       </nav>
     </header>
     <main id="main"><slot /></main>
-    <footer class="site-foot cream" id="contact">
+    <footer class:list={['site-foot', tone ? 'violet' : 'cream']} id="contact">
       <div class="wrap section stack" style="gap:40px">
         <h2 class="big">Hiring? Say hi.</h2>
         <div class="cols">
@@ -58,6 +59,7 @@ const person = { '@context': 'https://schema.org', '@type': 'Person', name: site
           <p>IE University, Madrid<br />Computer Science and AI, graduating July 2027<br />Exchange at Simon Fraser University, 2026</p>
         </div>
         <p>No cookies, no trackers. Found a security problem? <a href={path('/.well-known/security.txt')}>Here’s how to tell me</a>.</p>
+        <p><a href={path('/interests/')}>My own interests</a></p>
       </div>
     </footer>
     <script>
@@ -75,6 +77,7 @@ const person = { '@context': 'https://schema.org', '@type': 'Person', name: site
   nav { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 2.2vw, 32px); }
   nav button { background: none; border: 0; padding: 0; color: var(--mauve); }
   nav button:hover { color: var(--coral); }
+  .site-foot.violet { color: var(--cream); } .cream nav button { color: var(--line); } .violet a:hover { color: var(--coral); } .violet :global(:focus-visible) { outline-color: var(--cyan); }
   .big { font-weight: 700; font-size: clamp(38px, 7vw, 104px); line-height: 1; letter-spacing: -0.055em; }
   .site-foot li a { display: inline-flex; min-height: 34px; align-items: center; font-weight: 700; }
 </style>

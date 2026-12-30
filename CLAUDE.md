@@ -28,6 +28,9 @@ Astro 7, TypeScript, no UI framework, no trackers, no external requests. Needs N
 | CV text, two versions (ML and software is the default, then security) | `src/data/cvs.ts` |
 | CV PDFs, printed from the CV page on every deploy | `scripts/make-pdfs.sh` |
 | CV layout. Each version prints to one A4 page | `src/pages/cv.astro` |
+| My own interests page | `src/pages/interests.astro` |
+| Its articles, and any tag corrections | `src/data/reading.json` (sources and topics in `reading.ts`) |
+| Daily article update | `scripts/update-reading.mjs` |
 | Colours, type, spacing | `src/styles/global.css` |
 | Point-cloud drawing | `src/scripts/cloud.ts` |
 | Security policy | `src/layouts/Base.astro` (used by GitHub Pages) and `public/_headers` (other hosts). Change both |
@@ -51,6 +54,16 @@ Interactive pieces in `src/components/`:
 2. BizPulse. A past job (January to October 2026), so past tense and no link in the top bar. Still the largest section after the hero: go deep, never shrink it to a card.
 3. Bigger projects, in the order of `main` in `projects.ts`. AI Ticket Resolution comes first. NASDAQ-NLP and GPU Monte Carlo belong here, not under small ones. Each has its own page, and class projects name their class (`course`) and connect the content to it.
 4. Smaller ones (`small`). Cards only.
+
+## My own interests
+
+`/interests/` is for Alejandro, not for recruiters: a bookshelf of cyber security articles in English and German. Linked only from the footer, and `noindex`.
+
+- Link to the articles, never summarise them. Title, source and date only.
+- Thickness is how hard the topic is, height is general or niche, colour is the topic. On the German shelf too: it is never about how hard the German is.
+- The deploy runs every morning and adds new articles from the feeds. They are tagged by keyword rules, so some tags are wrong: copy the entry into `reading.json` with the right tags, because committed entries win.
+- heise and netzpolitik.org don't allow automated readers. Add those by hand.
+- Violet `#7a3a8e` belongs to this page's Privacy books only.
 
 ## The look
 

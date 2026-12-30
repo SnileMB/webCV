@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 4 * * *' # new articles for /interests/ every morning. GitHub pauses this after 60 days without a commit
   workflow_dispatch:
 
 permissions:
@@ -27,6 +29,11 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v6
       - run: npm ci
+      - run: node scripts/update-reading.mjs
+        continue-on-error: true
+        env:
+          SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
+          SITE_BASE: ${{ steps.pages.outputs.base_path || '/' }}
       - run: npm run build
         env:
           SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
