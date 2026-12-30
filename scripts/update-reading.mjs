@@ -64,15 +64,17 @@ export function parseFeed(source, xml) {
     return entry(source, get(x, ['title']), link, get(x, ['pubDate', 'dc:date', 'published', 'updated']).trim());
   }).filter(Boolean);
 }
-/** Anthropic has no feed, so read the cards on its public list: a link, a date and a title. */
+/** Anthropic has no feed, so read its public list: links with a heading inside, each next to a date (before or after it). */
 export function parseCards(source, html) {
-  const out = new Map();
-  for (const [, href, inner] of html.matchAll(/<a\s[^>]*href="(\/research\/[a-z0-9-]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
-    const parts = inner.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, '').split(/<[^>]+>/).map((p) => clean(p)).filter(Boolean), when = parts.find((p) => /^[A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(p));
-    const title = inner.match(/<h\d[^>]*>([\s\S]*?)<\/h\d>/)?.[1] ?? parts.filter((p) => p !== when && p.length > 12)[0];
-    const a = when && title && entry(source, title, `https://www.anthropic.com${href}`, `${when} UTC`); if (a && !out.has(a.url)) out.set(a.url, a);
-  }
-  return [...out.values()];
+  const parts = [...html.matchAll(/<time[^>]*>([\s\S]*?)<\/time>|<a\s[^>]*href="(\/research\/(?!team\/)[a-z0-9-]+)"[^>]*>((?:(?!<\/a>)[\s\S])*?)<\/a>/g)]
+    .map(([, time, href, inner]) => (time ? { time: clean(time) } : { href, title: inner.match(/<h\d[^>]*>([\s\S]*?)<\/h\d>/)?.[1], time: inner.match(/<time[^>]*>([\s\S]*?)<\/time>/)?.[1] })).filter((p) => p.time || p.title);
+  const out = new Map(), used = new Set();
+  parts.forEach((p, i) => {
+    if (!p.title) return;
+    const near = p.time ? p : [parts[i - 1], parts[i + 1]].find((x) => x?.time && !x.title && !used.has(x)); if (!near) return; used.add(near);
+    const a = entry(source, p.title, `https://www.anthropic.com${p.href}`, `${near.time} UTC`); if (a && !out.has(a.url)) out.set(a.url, a);
+  });
+  return [...out.values()].sort((a, b) => b.date.localeCompare(a.date));
 }
 /** `own` is the committed list: its tags are kept and it is never pushed out by newer articles. The rest is tagged again each time, so better rules fix old tags. */
 export function merge(own, ...found) {
@@ -96,7 +98,7 @@ async function main() {
   const found = await Promise.all(Object.entries(SOURCES).filter(([, s]) => s.feed || s.page).map(async ([id, s]) => {
     try { const text = await read(s.feed ?? s.page), l = s.feed ? parseFeed(id, text) : parseCards(id, text);
     if (!l.length) { const i = text.search(/[A-Z][a-z]{2} \d{1,2}, 20\d\d/); console.log(`${id}: ${text.length} characters, first date at ${i}: ${JSON.stringify(text.slice(Math.max(0, i - 900), i + 900))}`); }
-    console.log(`${id}: ${l.length} read${l.length ? `, newest ${l[0].date}` : ' (check the source)'}`); return l; } catch (e) { console.log(`${id}: skipped, ${e.message}`); return []; }
+    console.log(`${id}: ${l.length} read${l.length ? `, newest ${l[0].date} ${l[0].title}` : ' (check the source)'}`); return l; } catch (e) { console.log(`${id}: skipped, ${e.message}`); return []; }
   }));
   const list = merge(own, Array.isArray(live) ? live : [], found.flat()), before = new Set(own.map((a) => key(a.url)));
   await writeFile(FILE, `[\n${list.map((a) => `  ${JSON.stringify(a)}`).join(',\n')}\n]\n`);
