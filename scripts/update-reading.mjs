@@ -98,6 +98,7 @@ async function main() {
   const found = await Promise.all(Object.entries(SOURCES).filter(([, s]) => s.feed || s.page).map(async ([id, s]) => {
     try { const text = await read(s.feed ?? s.page), l = s.feed ? parseFeed(id, text) : parseCards(id, text);
     if (!l.length) { const i = text.search(/[A-Z][a-z]{2} \d{1,2}, 20\d\d/); console.log(`${id}: ${text.length} characters, first date at ${i}: ${JSON.stringify(text.slice(Math.max(0, i - 900), i + 900))}`); }
+    if (s.page) for (const m of [...text.matchAll(/oss-scanner-dec-2026/g)].slice(0, 4)) console.log(`DEBUG ${m.index} ${JSON.stringify(text.slice(Math.max(0, m.index - 350), m.index + 700))}`);
     console.log(`${id}: ${l.length} read${l.length ? `, newest ${l[0].date} ${l[0].title}` : ' (check the source)'}`); return l; } catch (e) { console.log(`${id}: skipped, ${e.message}`); return []; }
   }));
   const list = merge(own, Array.isArray(live) ? live : [], found.flat()), before = new Set(own.map((a) => key(a.url)));
