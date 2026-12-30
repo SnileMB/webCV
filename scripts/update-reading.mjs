@@ -1,11 +1,12 @@
 // Adds new articles to src/data/reading.json before a build. Runs in the deploy workflow; the result is not committed.
-// Order of trust: entries committed in reading.json win, then the list on the live site, then the feeds.
+// Entries committed in reading.json win. The list on the live site is read back too, so articles that left a feed stay for 40 days.
 // A source that fails is skipped, so a broken feed can never break the site.
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
-const FILE = new URL('../src/data/reading.json', import.meta.url), DAY = 864e5, KEEP_DAYS = 40, KEEP_MIN = 3;
-// level and niche are the starting guess for a source. heise and netzpolitik.org don't allow automated readers, so they are added by hand.
+const FILE = new URL('../src/data/reading.json', import.meta.url), DAY = 864e5, KEEP_DAYS = 40, KEEP_MIN = 1;
+// level and niche are the starting guess for a source, max is how many automatic articles it can have at once.
+// strict: also covers other subjects, so only take titles that match a topic. heise and netzpolitik.org don't allow automated readers, so they are added by hand.
 export const SOURCES = {
   anthropic: { page: 'https://www.anthropic.com/research/team/frontier-red-team', host: 'www.anthropic.com', level: 3, niche: 2, max: 12 },
   microsoft: { feed: 'https://www.microsoft.com/en-us/security/blog/feed/', host: 'www.microsoft.com', level: 3, niche: 2, max: 12 },
@@ -13,23 +14,23 @@ export const SOURCES = {
   schneier: { feed: 'https://www.schneier.com/feed/atom/', host: 'www.schneier.com', level: 2, niche: 1, max: 8 },
   krebs: { feed: 'https://krebsonsecurity.com/feed/', host: 'krebsonsecurity.com', level: 1, niche: 1, max: 8 },
   hunt: { feed: 'https://www.troyhunt.com/rss/', host: 'www.troyhunt.com', level: 1, niche: 2, max: 8 },
-  portswigger: { feed: 'https://portswigger.net/research/rss', host: 'portswigger.net', level: 4, niche: 4, max: 8 },
+  portswigger: { feed: 'https://portswigger.net/research/rss', host: 'portswigger.net', level: 4, niche: 4, max: 8, topic: 'vuln' },
   beaumont: { feed: 'https://doublepulsar.com/feed', host: 'doublepulsar.com', level: 2, niche: 2, max: 8 },
-  golem: { feed: 'https://rss.golem.de/rss.php?ms=security&feed=RSS2.0', host: 'www.golem.de', level: 2, niche: 2, max: 6 },
+  golem: { feed: 'https://rss.golem.de/rss.php?ms=security&feed=RSS2.0', host: 'www.golem.de', level: 2, niche: 2, max: 4, strict: true },
   kuketz: { feed: 'https://www.kuketz-blog.de/feed/', host: 'www.kuketz-blog.de', level: 2, niche: 2, max: 6 },
-  born: { feed: 'https://borncity.com/blog/category/sicherheit/feed/', host: 'borncity.com', level: 3, niche: 3, max: 6 },
-  securityinsider: { feed: 'https://www.security-insider.de/rss/news.xml', host: 'www.security-insider.de', level: 2, niche: 2, max: 6 },
+  born: { feed: 'https://borncity.com/blog/category/sicherheit/feed/', host: 'borncity.com', level: 3, niche: 3, max: 4 },
+  securityinsider: { feed: 'https://www.security-insider.de/rss/news.xml', host: 'www.security-insider.de', level: 2, niche: 2, max: 4 },
   ccc: { feed: 'https://www.ccc.de/de/rss/updates.rdf', host: 'www.ccc.de', level: 1, niche: 3, max: 6 },
   heise: { host: 'www.heise.de', max: 6 }, netzpolitik: { host: 'netzpolitik.org', max: 6 },
 };
 // Adverts, paywalled pieces, daily round-ups and posts that aren't about security.
-const SKIP = /squid|stormcast|^anzeige|^\(g\+\)|sicherheits-news|birthday|unterstützung$|^kuketz-blog/i;
+const SKIP = /squid|stormcast|^anzeige|^\(g\+\)|sicherheits-news|birthday|unterstützung$|^kuketz-blog|biology|kuppingercole|overall leader|webinar|hochzeit/i;
 const TOPIC = [
-  ['cry', /crypt(?!o ?(user|exchange|currenc|wallet))|kryptogra|\becc\b|quantum|quanten|cipher|verschlüssel/i],
+  ['cry', /cryptogra|cryptanaly|encrypt|kryptogra|\becc\b|quantum|quanten|cipher|verschlüssel/i],
   ['ai', /\b(ai|ki|llms?|mcp|gpt|claude|gemini|openai|chatgpt)\b|agentic|prompt|\bagent(s|en)?\b/i],
-  ['mal', /malware|ransom|wiper|backdoor|\brat\b|botnet|phish|stealer|clickfix|supply.chain|lieferkette|indict|arrest|gang\b|trojan|gehackt|threat actor/i],
+  ['mal', /malware|ransom|wiper|backdoor|\brat\b|botnet|phish|stealer|clickfix|supply.chain|lieferkette|indict|arrest|gang\b|trojan|gehackt|\bhacked\b|\bhack\b|cyberangriff|cybervorfall|kompromittiert|threat actor/i],
   ['vuln', /vulnerab|flaw|exploit|\bcve\b|patch|zero.?day|injection|\bxss\b|\bbugs?\b|lücke|schwachstelle|bypass|\brce\b|toolshell/i],
-  ['priv', /privacy|breach|surveil|\blaw|court|\bspies\b|datenschutz|überwach|vorratsdaten|datenleck|\bfisa\b|gesetz|polizei|bfdi/i],
+  ['priv', /privacy|breach|surveil|\blaw|court|\bspies\b|datenschutz|überwach|vorratsdaten|datenleck|\bfisa\b|gesetz|polizei|bfdi|wallet|brieftasche|\bact\b|verraten/i],
 ];
 const HARD = /reverse engineer|unpacking|kernel|cryptanaly|use.after.free|side.?channel|sideloading|deseriali|bug oracle|praxisbericht|privilege escalation|firmware/i;
 
@@ -45,12 +46,13 @@ export function valid(a) {
   return u.protocol === 'https:' && u.host === s.host && a.title.length > 3 && a.title.length <= 220 && /^\d{4}-\d\d-\d\d$/.test(a.date) && Date.parse(a.date) < Date.now() + DAY
     && ['ai', 'vuln', 'mal', 'cry', 'priv', 'def'].includes(a.topic) && a.level >= 1 && a.level <= 5 && a.niche >= 1 && a.niche <= 4;
 }
+const wanted = (source, title) => !SKIP.test(title) && (!SOURCES[source].strict || TOPIC.some(([, r]) => r.test(title)));
 export function tag(source, title) {
   const s = SOURCES[source], cve = /cve-\d/i.test(title);
-  return { topic: (TOPIC.find(([, r]) => r.test(title)) ?? ['def'])[0], level: HARD.test(title) ? Math.max(4, s.level) : s.level, niche: cve ? Math.max(3, s.niche) : s.niche };
+  return { topic: TOPIC.find(([, r]) => r.test(title))?.[0] ?? s.topic ?? 'def', level: HARD.test(title) ? Math.max(4, s.level) : s.level, niche: cve ? Math.max(3, s.niche) : s.niche };
 }
 function entry(source, title, link, when) {
-  const t = clean(title), date = new Date(when); if (!t || SKIP.test(t) || Number.isNaN(+date)) return null;
+  const t = clean(title), date = new Date(when); if (!t || !wanted(source, t) || Number.isNaN(+date)) return null;
   let url; try { const u = new URL(decode(link.trim())); u.protocol = 'https:'; u.search = ''; u.hash = ''; url = u.href; } catch { return null; }
   const a = { source, date: date.toISOString().slice(0, 10), title: t, url, ...tag(source, t) }; return valid(a) ? a : null;
 }
@@ -72,9 +74,16 @@ export function parseCards(source, html) {
   }
   return [...out.values()];
 }
-export function merge(...lists) { // later lists win
-  const all = new Map(); for (const l of lists) for (const a of l) if (valid(a)) all.set(key(a.url), a);
-  const n = {}; return [...all.values()].sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title)).filter((a) => { const i = (n[a.source] = (n[a.source] ?? 0) + 1), s = SOURCES[a.source]; return i <= s.max && (i <= KEEP_MIN || Date.now() - Date.parse(a.date) < KEEP_DAYS * DAY); });
+/** `own` is the committed list: its tags are kept and it is never pushed out by newer articles. The rest is tagged again each time, so better rules fix old tags. */
+export function merge(own, ...found) {
+  const all = new Map(), mine = new Set(own.filter(valid).map((a) => key(a.url)));
+  for (const a of found.flat()) if (valid(a) && !mine.has(key(a.url)) && SOURCES[a.source].level && wanted(a.source, a.title)) all.set(key(a.url), { ...a, ...tag(a.source, a.title) });
+  const n = {}, fresh = (a) => Date.now() - Date.parse(a.date) < KEEP_DAYS * DAY;
+  const byDate = (a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title);
+  return [...own.filter(valid), ...all.values()].sort(byDate).filter((a) => {
+    const isMine = mine.has(key(a.url)), c = (n[a.source] ??= { seen: 0, auto: 0 }), first = c.seen++ < KEEP_MIN;
+    return (fresh(a) || first) && (isMine || c.auto++ < SOURCES[a.source].max);
+  }).map(({ source, date, title, url, topic, level, niche }) => ({ source, date, title, url, topic, level, niche }));
 }
 async function read(url) {
   const r = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'webCV reading list (+https://github.com/SnileMB/webCV)' } });
@@ -85,9 +94,11 @@ async function main() {
   const own = JSON.parse(await readFile(FILE, 'utf8')); let live = [];
   if (process.env.SITE_ORIGIN) try { live = JSON.parse(await read(`${process.env.SITE_ORIGIN}${(process.env.SITE_BASE ?? '/').replace(/\/$/, '')}/reading.json`)); } catch (e) { console.log(`live list: ${e.message}, starting from the committed one`); }
   const found = await Promise.all(Object.entries(SOURCES).filter(([, s]) => s.feed || s.page).map(async ([id, s]) => {
-    try { const l = s.feed ? parseFeed(id, await read(s.feed)) : parseCards(id, await read(s.page)); console.log(`${id}: ${l.length} read${l.length ? `, newest ${l[0].date}` : ' (check the source)'}`); return l; } catch (e) { console.log(`${id}: skipped, ${e.message}`); return []; }
+    try { const text = await read(s.feed ?? s.page), l = s.feed ? parseFeed(id, text) : parseCards(id, text);
+    if (!l.length) { const i = text.search(/\/research\/(?!team)[a-z0-9-]{8,}/); console.log(`${id}: ${text.length} characters, first link at ${i}: ${JSON.stringify(text.slice(Math.max(0, i - 500), i + 1200))}`); }
+    console.log(`${id}: ${l.length} read${l.length ? `, newest ${l[0].date}` : ' (check the source)'}`); return l; } catch (e) { console.log(`${id}: skipped, ${e.message}`); return []; }
   }));
-  const list = merge(found.flat(), Array.isArray(live) ? live : [], own), before = new Set(own.map((a) => key(a.url)));
+  const list = merge(own, Array.isArray(live) ? live : [], found.flat()), before = new Set(own.map((a) => key(a.url)));
   await writeFile(FILE, `[\n${list.map((a) => `  ${JSON.stringify(a)}`).join(',\n')}\n]\n`);
   console.log(`${list.length} articles, ${list.filter((a) => !before.has(key(a.url))).length} not in the committed list`);
 }
