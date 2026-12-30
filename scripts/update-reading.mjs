@@ -95,7 +95,7 @@ async function main() {
   if (process.env.SITE_ORIGIN) try { live = JSON.parse(await read(`${process.env.SITE_ORIGIN}${(process.env.SITE_BASE ?? '/').replace(/\/$/, '')}/reading.json`)); } catch (e) { console.log(`live list: ${e.message}, starting from the committed one`); }
   const found = await Promise.all(Object.entries(SOURCES).filter(([, s]) => s.feed || s.page).map(async ([id, s]) => {
     try { const text = await read(s.feed ?? s.page), l = s.feed ? parseFeed(id, text) : parseCards(id, text);
-    if (!l.length) { const i = text.search(/\/research\/(?!team)[a-z0-9-]{8,}/); console.log(`${id}: ${text.length} characters, first link at ${i}: ${JSON.stringify(text.slice(Math.max(0, i - 500), i + 1200))}`); }
+    if (!l.length) { const i = text.search(/[A-Z][a-z]{2} \d{1,2}, 20\d\d/); console.log(`${id}: ${text.length} characters, first date at ${i}: ${JSON.stringify(text.slice(Math.max(0, i - 900), i + 900))}`); }
     console.log(`${id}: ${l.length} read${l.length ? `, newest ${l[0].date}` : ' (check the source)'}`); return l; } catch (e) { console.log(`${id}: skipped, ${e.message}`); return []; }
   }));
   const list = merge(own, Array.isArray(live) ? live : [], found.flat()), before = new Set(own.map((a) => key(a.url)));
