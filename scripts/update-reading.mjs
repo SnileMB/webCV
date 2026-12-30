@@ -64,12 +64,12 @@ export function parseFeed(source, xml) {
     return entry(source, get(x, ['title']), link, get(x, ['pubDate', 'dc:date', 'published', 'updated']).trim());
   }).filter(Boolean);
 }
-/** Anthropic has no feed. Its public list page carries the posts as data: link, title and date in a row. */
+/** Anthropic has no feed, so read the cards on the red team's page. The page also holds a menu with posts from other teams: don't match on links alone. */
 export function parseCards(source, html) {
-  const out = new Map(), text = html.replace(/\\"/g, '"');
-  for (const [, href, title, when] of text.matchAll(/"href":"(\/research\/(?!team\/)[a-z0-9-]+)","title":"(.{3,250}?)","(?:span":\d+,")?date":"([A-Z][a-z]{2} \d{1,2}, \d{4})"/g)) {
-    const plain = title.replace(/\\+u([\da-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\+/g, '');
-    const a = entry(source, plain, `https://www.anthropic.com${href}`, `${when} UTC`); if (a) out.set(a.url, a);
+  const out = new Map();
+  for (const [card] of html.matchAll(/<article[\s>][\s\S]*?<\/article>/g)) {
+    const when = card.match(/<time[^>]*>([\s\S]*?)<\/time>/)?.[1], link = card.match(/<h\d[^>]*>\s*<a\s[^>]*href="(\/research\/[a-z0-9-]+)"[^>]*>([\s\S]*?)<\/a>/);
+    const a = when && link && entry(source, link[2], `https://www.anthropic.com${link[1]}`, `${clean(when)} UTC`); if (a) out.set(a.url, a);
   }
   return [...out.values()].sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -97,7 +97,9 @@ async function main() {
     if (!l.length) { const i = text.search(/[A-Z][a-z]{2} \d{1,2}, 20\d\d/); console.log(`${id}: ${text.length} characters, first date at ${i}: ${JSON.stringify(text.slice(Math.max(0, i - 900), i + 900))}`); }
     console.log(`${id}: ${l.length} read${l.length ? `, newest ${l[0].date} ${l[0].title}` : ' (check the source)'}`); return l; } catch (e) { console.log(`${id}: skipped, ${e.message}`); return []; }
   }));
-  const list = merge(own, Array.isArray(live) ? live : [], found.flat()), before = new Set(own.map((a) => key(a.url)));
+  // A page lists all its posts, so once it could be read there is nothing to remember from the live list.
+  const reread = new Set(found.flat().filter((a) => SOURCES[a.source].page).map((a) => a.source));
+  const list = merge(own, (Array.isArray(live) ? live : []).filter((a) => !reread.has(a?.source)), found.flat()), before = new Set(own.map((a) => key(a.url)));
   await writeFile(FILE, `[\n${list.map((a) => `  ${JSON.stringify(a)}`).join(',\n')}\n]\n`);
   console.log(`${list.length} articles, ${list.filter((a) => !before.has(key(a.url))).length} not in the committed list`);
 }
