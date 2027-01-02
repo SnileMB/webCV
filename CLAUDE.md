@@ -13,7 +13,7 @@ npm run build    # type check + build to dist/. Must pass before every commit
 npm run preview  # serve dist/
 ```
 
-Astro 7, TypeScript, no UI framework, no trackers, no external requests. Needs Node 22.23.4 or newer.
+Astro 7, TypeScript, no UI framework, no cookies. The only external request is the visit counter. Needs Node 22.23.4 or newer.
 
 ## Where things are
 
@@ -31,6 +31,7 @@ Astro 7, TypeScript, no UI framework, no trackers, no external requests. Needs N
 | My own interests page | `src/pages/interests.astro` |
 | Its articles, and any tag corrections | `src/data/reading.json` (sources and topics in `reading.ts`) |
 | Daily article update | `scripts/update-reading.mjs` |
+| Visit and click counting | `src/scripts/count.ts`. His Discord bot receives it and only accepts page and click names it knows, so a new page must be added there too |
 | Colours, type, spacing | `src/styles/global.css` |
 | Point-cloud drawing | `src/scripts/cloud.ts` |
 | Security policy | `src/layouts/Base.astro` (used by GitHub Pages) and `public/_headers` (other hosts). Change both |
@@ -128,7 +129,7 @@ The idea is that the site sees the world like a depth camera. Every project is a
 
 ## Technical rules
 
-- The security policy allows only files from this site. Fonts, scripts and images must be local. No inline scripts and no `eval`: Astro bundles `<script>` tags in components into files, so write those.
+- The security policy allows only files from this site, plus sending to the visit counter. Fonts, scripts and images must be local. No inline scripts and no `eval`: Astro bundles `<script>` tags in components into files, so write those.
 - Hosted on GitHub Pages at https://snilemb.github.io/webCV/. Every push to `main` deploys.
 - The site lives under a base path there. Wrap every internal link, image and fetch in `path()` from `src/data/path.ts`, or it will 404 online while working locally. Test with `SITE_BASE=/webCV npm run build`.
 - The security policy is only added to production builds, so check new scripts and assets with `npm run build && npm run preview`.

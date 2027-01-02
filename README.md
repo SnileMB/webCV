@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Needs Node 22.23.4 or newer. Built with Astro and TypeScript. No trackers, no cookies, no outside requests.
+Needs Node 22.23.4 or newer. Built with Astro and TypeScript. No cookies. The only outside request counts visits and a few clicks, without storing who the visitor is.
 
 - `CLAUDE.md`: how the site is organised, design and writing rules, project facts
 - `docs/PROMPT.md`: prompts to keep building it with Claude Code
